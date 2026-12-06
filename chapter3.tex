@@ -976,31 +976,51 @@ Chương trình giao tiếp với động cơ ST3215-HS được triển khai d�
 
 Cấu trúc phân lớp giúp tách biệt quá trình xử lý giao thức, giao tiếp phần cứng và điều khiển động cơ, tạo điều kiện thuận lợi cho việc tích hợp thư viện vào chương trình điều khiển tổng thể của robot.
 
+\subsection{Tập hành vi chuyển động cơ bản của robot}
+
+Người dùng điều khiển vận hành robot bằng cách gửi các mã lệnh tương ứng từ máy tính xuống vi điều khiển trung tâm thông qua giao tiếp USB Serial. Để đáp ứng yêu cầu di chuyển linh hoạt trên mặt phẳng, chương trình điều khiển xây dựng tập hợp các hành vi chuyển động cơ bản chia thành ba nhóm chức năng chính:
+
+\begin{itemize}
+    \item \textbf{Nhóm hành vi chuyển đổi tư thế tĩnh:}
+    \begin{itemize}
+        \item \textit{Ngồi xuống (Sit):} Điều khiển gập đồng bộ các khớp hông và khớp gối để hạ thấp trọng tâm thân robot về trạng thái nghỉ an toàn trước khi ngắt nguồn hoặc chuẩn bị khởi động.
+        \item \textit{Đứng lên (Stand up):} Nội suy quỹ đạo nâng dần chiều cao thân từ tư thế ngồi lên độ cao làm việc danh định $z_0$, đưa bốn bàn chân về vị trí cân bằng trung tính.
+        \item \textit{Đứng yên / Dừng (Stop/Idle):} Triệt tiêu các thành phần sải bước ($L_x = 0$, $L_y = 0$, $\Delta\theta_z = 0$), giữ bốn bàn chân cố định trên mặt đất tại tư thế đứng ổn định.
+    \end{itemize}
+    \item \textbf{Nhóm hành vi di chuyển tịnh tiến (kết hợp các dáng đi Walk, Trot, Pace):}
+    \begin{itemize}
+        \item \textit{Di chuyển thẳng (Tiến / Lùi):} Tạo quỹ đạo sải bước dọc theo trục tiến thân robot với chiều dài bước $L_x > 0$ (đi tiến) hoặc $L_x < 0$ (đi lùi), giữ thành phần ngang $L_y = 0$.
+        \item \textit{Di chuyển ngang (Sang trái / Sang phải):} Khai thác bậc tự do dạng -- khép khớp hông (HAA) để tạo quỹ đạo dịch chuyển bàn chân theo phương ngang với $L_y > 0$ (sang trái) hoặc $L_y < 0$ (sang phải), giữ $L_x = 0$.
+    \end{itemize}
+    \item \textbf{Nhóm hành vi chuyển hướng (Quay trái / Quay phải):} Tạo quỹ đạo bước xoay quanh trục thẳng đứng (góc Yaw) với góc quay mỗi bước $\Delta\theta_z > 0$ (quay trái) hoặc $\Delta\theta_z < 0$ (quay phải) bằng cách phân bố vận tốc góc ngược chiều giữa hai cặp chân trái và phải, cho phép robot xoay tại chỗ hoặc chuyển hướng khi đang di chuyển.
+\end{itemize}
+
 \subsection{Lưu đồ chương trình điều khiển}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\textwidth]{luudodieukhien1.pdf}
     \caption{Lưu đồ chương trình điều khiển}
+    \label{luudodieukhien}
 \end{figure}
 
-Chương trình điều khiển nhúng trên vi điều khiển Teensy 4.1 được tổ chức thành hai giai đoạn chính: giai đoạn khởi tạo ban đầu và vòng lặp điều khiển thời gian thực hoạt động ở tần số danh định 50 Hz (chu kỳ cập nhật $\Delta t = 20\text{ ms}$):
+Chương trình điều khiển nhúng trên vi điều khiển Teensy 4.1 được tổ chức theo trình tự thể hiện trên Hình 3.8, bao gồm giai đoạn khởi tạo ban đầu và vòng lặp điều khiển thời gian thực hoạt động ở tần số danh định 50 Hz (chu kỳ $\Delta t = 20\text{ ms}$):
 
 \begin{itemize}
-    \item \textbf{Giai đoạn khởi tạo:}
+    \item \textbf{Giai đoạn khởi tạo (từ khối \textit{Bắt đầu} đến \textit{Khởi tạo thông số robot}):}
     \begin{itemize}
-        \item \textbf{Khởi tạo hệ thống:} Thiết lập cấu hình phần cứng cho vi điều khiển Teensy 4.1, khởi động cổng giao tiếp USB Serial để nhận lệnh và giám sát từ máy tính, đồng thời thiết lập giao tiếp UART tốc độ 1 Mbps kết nối với mạch Bus Servo Adapter.
-        \item \textbf{Khởi tạo thông số robot:} Nạp các thông số hình học của cơ cấu ($a_2, a_3, d_2$), bộ tham số quỹ đạo mặc định theo từng dáng đi (Walk, Trot, Pace), giới hạn hành trình cơ khí của 12 động cơ và đưa robot về tư thế đứng ban đầu ổn định trước khi vận hành.
+        \item \textbf{Khởi tạo hệ thống:} Thiết lập cấu hình phần cứng cho vi điều khiển Teensy 4.1, khởi động cổng giao tiếp USB Serial để nhận lệnh điều khiển và giám sát từ máy tính, đồng thời thiết lập kênh truyền UART bán song công tốc độ 1 Mbps kết nối với mạch Bus Servo Adapter.
+        \item \textbf{Khởi tạo thông số robot:} Nạp kích thước hình học của các khâu ($a_2, a_3, d_2$), bộ tham số dáng đi mặc định (Walk, Trot, Pace), các ngưỡng giới hạn xung an toàn của 12 động cơ và đưa robot về trạng thái sẵn sàng ban đầu.
     \end{itemize}
 
-    \item \textbf{Vòng lặp điều khiển thời gian thực:}
+    \item \textbf{Vòng lặp điều khiển thời gian thực (từ khối \textit{Tiếp nhận lệnh chuyển động} đến \textit{Gửi lệnh đến động cơ}):}
     \begin{itemize}
-        \item \textbf{Tiếp nhận lệnh chuyển động:} Đọc và cập nhật tín hiệu điều khiển từ người dùng (lựa chọn dáng đi, chế độ di chuyển tiến, lùi, sang ngang, chuyển hướng hoặc dừng), sau đó áp dụng bộ giới hạn tốc độ biến thiên (Rate limiter) để làm mượt tín hiệu đầu vào.
-        \item \textbf{Cập nhật biến pha:} Tính toán khoảng thời gian trôi qua $\Delta t_k$, cập nhật biến pha chung $\varphi$, tính độ trễ pha $\delta_i$ cho từng chân và thực hiện ánh xạ co giãn pha $\psi_i$ tương ứng với tỷ lệ pha vung - pha chống của dáng đi đang chọn.
-        \item \textbf{Tính toán quỹ đạo bàn chân:} Áp dụng hệ số tăng dần biên độ khởi động $r(t)$ và tính tọa độ mong muốn $\boldsymbol{p}_i^d = [x_i, y_i, z_i]^{\mathrm{T}}$ của bốn bàn chân trong không gian ba chiều.
-        \item \textbf{Giải động học nghịch:} Tính toán bộ góc khớp mong muốn $q_{i,1}, q_{i,2}, q_{i,3}$ cho từng chân từ tọa độ bàn chân; nếu điểm đích nằm ngoài miền làm việc hợp lệ, chương trình giữ nguyên giá trị góc khớp ở chu kỳ trước để bảo đảm an toàn.
-        \item \textbf{Chuyển đổi giá trị góc khớp:} Quy đổi góc khớp sang giá trị xung vị trí của bộ mã hóa 12-bit (0--4095) kết hợp hiệu chỉnh chiều quay $k_{i,j}$ và tính toán tốc độ đặt $\hat{v}_j$ qua bộ lọc thông thấp bậc nhất.
-        \item \textbf{Kiểm tra giới hạn:} Giới hạn giá trị vị trí và tốc độ đặt trong ngưỡng an toàn cơ khí $[P_{i,j}^{\min}, P_{i,j}^{\max}]$ nhằm ngăn ngừa va chạm giữa các chi tiết in 3D và quá tải động cơ.
-        \item \textbf{Gửi lệnh đến động cơ:} Đóng gói toàn bộ dữ liệu vị trí, tốc độ của 12 khớp vào một khung truyền duy nhất theo chuẩn lệnh quảng bá đồng bộ SYNC WRITE (\texttt{0x83}) và truyền xuống bus servo, sau đó quay lại đầu vòng lặp cho chu kỳ kế tiếp.
+        \item \textbf{Tiếp nhận lệnh chuyển động:} Đọc tín hiệu lệnh từ người dùng để xác định hành vi yêu cầu (đứng lên, ngồi xuống, dừng, tiến, lùi, đi ngang trái/phải, quay trái/phải) cùng chế độ dáng đi tương ứng; ánh xạ lệnh thành các tham số quỹ đạo mục tiêu ($z_0, L_x, L_y, \Delta\theta_z$) và đưa qua bộ giới hạn tốc độ biến thiên (Rate limiter) nhằm làm mượt quá trình chuyển đổi hành vi.
+        \item \textbf{Cập nhật biến pha:} Tính khoảng thời gian thực $\Delta t_k$ giữa hai chu kỳ, cập nhật biến pha chủ đạo $\varphi \in [0, 1)$, xác định pha tương đối $\delta_i$ cho từng chân (LF, RF, LH, RH) và thực hiện ánh xạ co giãn pha $\psi_i$ tương ứng với hệ số pha chống $\beta$ của dáng đi đang chọn. Đối với các hành vi tĩnh (đứng lên, ngồi xuống, dừng), biến pha được cố định hoặc nội suy theo thời gian chuyển trạng thái.
+        \item \textbf{Tính toán quỹ đạo bàn chân:} Áp dụng hệ số tăng dần biên độ khởi động mềm $r(t)$ kết hợp với các tham số sải bước đã làm mượt để tính tọa độ điểm đặt mong muốn $\boldsymbol{p}_i^d = [x_i, y_i, z_i]^{\mathrm{T}}$ của bốn bàn chân trong hệ tọa độ gắn với hông.
+        \item \textbf{Giải động học nghịch:} Từ tọa độ mong muốn $\boldsymbol{p}_i^d$, tính toán bộ ba góc khớp $q_{i,1}, q_{i,2}, q_{i,3}$ cho từng chân bằng phương pháp hình học giải tích. Nếu điểm đích nằm ngoài miền làm việc hợp lệ, chương trình giữ nguyên giá trị góc khớp ở chu kỳ trước để bảo đảm an toàn.
+        \item \textbf{Chuyển đổi giá trị góc khớp:} Quy đổi giá trị góc khớp (rad) sang giá trị bước xung của bộ mã hóa từ 12-bit (0--4095) kết hợp hệ số hiệu chỉnh chiều quay $k_{i,j}$ của từng động cơ, đồng thời tính toán tốc độ đặt $\hat{v}_j$ thông qua bộ lọc thông thấp bậc nhất.
+        \item \textbf{Kiểm tra giới hạn:} Đối chiếu toàn bộ giá trị xung vị trí và tốc độ đặt với vùng giới hạn an toàn cơ khí $[P_{i,j}^{\min}, P_{i,j}^{\max}]$ đã nạp ở bước khởi tạo, tự động bão hòa về ngưỡng biên nhằm ngăn ngừa va chạm giữa các chi tiết in 3D và quá tải động cơ.
+        \item \textbf{Gửi lệnh đến động cơ:} Đóng gói đồng thời dữ liệu vị trí và tốc độ của 12 khớp vào một khung truyền duy nhất theo chuẩn lệnh quảng bá đồng bộ \texttt{SYNC WRITE} (\texttt{0x83}) và truyền xuống bus servo. Sau khi hoàn tất truyền lệnh, vòng lặp quay trở lại khối \textit{Tiếp nhận lệnh chuyển động} để thực hiện chu kỳ điều khiển tiếp theo.
     \end{itemize}
 \end{itemize}
