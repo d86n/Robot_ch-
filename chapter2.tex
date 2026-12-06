@@ -363,16 +363,11 @@ Miền làm việc thu được là cơ sở để lựa chọn các tham số q
 
 
 
-
-
-
-
-
 \section{Cơ sở lý thuyết về dáng đi}
 
 \subsection{Chu kỳ dáng đi}
 
-Chuyển động của robot bốn chân được hình thành thông qua sự phối hợp tuần hoàn giữa các chân. Chu kỳ dáng đi được định nghĩa là khoảng thời gian giữa hai lần tiếp đất liên tiếp của cùng một chân.
+Chuyển động của robot bốn chân được hình thành thông qua sự phối hợp tuần hoàn giữa các chân. Chu kỳ dáng đi được định nghĩa là khoảng thời gian giữa hai lần tiếp đất liên tiếp của cùng một chân \cite{21139}.
 
 Trong mỗi chu kỳ, chuyển động của chân được chia thành hai pha cơ bản:
 
@@ -400,7 +395,7 @@ Trong đó:
 
 \begin{enumerate}
     \item Hệ số pha chống (Duty factor) \\
-    Hệ số pha chống là đại lượng không thứ nguyên, biểu thị tỷ lệ thời gian bàn chân tiếp xúc với mặt đất trong một chu kỳ dáng đi:
+    Hệ số pha chống là đại lượng không thứ nguyên, biểu thị tỷ lệ thời gian bàn chân tiếp xúc với mặt đất trong một chu kỳ dáng đi \cite{21139}:
     \[
     \beta = \dfrac{t_{\mathrm{stance}}}{T}
     \]
@@ -418,7 +413,7 @@ Trong đó:
     Hệ số pha chống ảnh hưởng đến thời gian nâng đỡ thân robot và sự chồng lấp giữa các pha chống của các chân. Khi hệ số pha chống tăng, thời gian tiếp xúc với mặt đất của mỗi chân tăng, tạo điều kiện thuận lợi cho việc duy trì ổn định ở tốc độ thấp.
     
     \item Pha tương đối (Relative phase) \\
-    Pha tương đối là đại lượng mô tả mối quan hệ về thời gian giữa các chân trong một chu kỳ dáng đi.
+    Pha tương đối là đại lượng mô tả mối quan hệ về thời gian giữa các chân trong một chu kỳ dáng đi \cite{21139}.
     Quy ước ký hiệu các chân của robot như sau:
     \begin{table}[H]
     \centering
@@ -449,8 +444,9 @@ Trong đó:
     Pha tương đối bằng 0 biểu thị hai chân có cùng thời điểm tiếp đất, trong khi pha tương đối bằng 0,5 biểu thị sự lệch nhau nửa chu kỳ chuyển động.
 
     Dáng đi của robot có thể được đặc trưng qua quan hệ pha thông qua vector:
-
-    
+    \[
+    \boldsymbol{\phi} = \begin{bmatrix} \phi_{LF} & \phi_{RF} & \phi_{LH} & \phi_{RH} \end{bmatrix}^T
+    \]
 
     \item Chiều dài và tần số sải bước \\
     Chiều dài sải bước là quãng đường thân robot di chuyển được trong một chu kỳ dáng đi, ký hiệu là $\lambda$.
@@ -473,7 +469,7 @@ Trong đó:
 
 \subsection{Phân loại dáng đi}
 
-Dựa trên mối quan hệ pha giữa các chân, dáng đi của robot bốn chân có thể được phân thành hai nhóm chính:
+Dựa trên mối quan hệ pha giữa các chân, dáng đi của robot bốn chân có thể được phân thành hai nhóm chính \cite{21139}:
 
 \begin{itemize}
     \item \textbf{Dáng đi đối xứng:} Các chân trái và phải tương ứng lệch nhau nửa chu kỳ chuyển động.
@@ -499,7 +495,7 @@ Các dáng đi tiêu biểu của robot bốn chân được trình bày trong b
         \bottomrule
     \end{tabular}
 
-    \caption{Các dáng đi tiêu biểu với các giá trị biến pha và hệ số chịu tải tương ứng}
+    \caption{Các dáng đi tiêu biểu với các giá trị biến pha và hệ số chịu tải tương ứng \cite{21139}}
     
     \vspace{0.2cm}
 \end{table}
