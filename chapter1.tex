@@ -112,14 +112,14 @@ Trên cơ sở phân tích tổng quan các mô hình phần cứng và phương
 
 \section{Mục tiêu đề tài}
 
-Mục tiêu tổng quát của đề tài là Nghiên cứu, phát triển, thiết kế và thực thi hoàn chỉnh một hệ thống robot di động bốn chân có kết cấu thân cứng, cấu hình chân all-elbow 12 bậc tự do, đáp ứng khả năng thực hiện các dáng đi và hành vi vận động cơ bản trên địa hình bằng phẳng.
+Mục tiêu tổng quát của đề tài là nghiên cứu, thiết kế, chế tạo và thử nghiệm hoàn chỉnh một nguyên mẫu robot di động bốn chân (kết cấu thân cứng, cấu hình chân \textit{all-elbow} 12 bậc tự do) bao gồm đầy đủ các hệ thống cơ khí, điện, điện tử và điều khiển hành vi nhằm từng bước làm chủ công nghệ chế tạo và điều khiển dòng robot này, đồng thời đánh giá khả năng hoạt động của robot thông qua mô phỏng và thực nghiệm.
 
-Các mục tiêu cụ thể của đề tài bao gồm:
+Bám sát mục tiêu trên, các mục tiêu cụ thể của đề tài bao gồm:
 
 \begin{itemize}
-    \item \textbf{Về hệ thống Cơ - Điện - Điện tử:} Thiết kế và chế tạo hoàn chỉnh nền tảng phần cứng robot bốn chân, bao gồm kết cấu cơ khí (gia công in 3D bằng vật liệu PETG), tích hợp cơ cấu chấp hành (12 động cơ bus servo thông minh ST3215-HS), hệ thống cấp nguồn (pin LiPo 3S) và kiến trúc điện tử điều khiển trung tâm (vi điều khiển Teensy 4.1 giao tiếp UART bán song công tốc độ cao).
-    \item \textbf{Về điều khiển chuyển động với các hành vi cơ bản:} Xây dựng mô hình động học thuận - nghịch, thuật toán sinh quỹ đạo bàn chân điều biến theo biến pha và quy luật phối hợp dáng đi (Walk, Trot, Pace), cho phép robot thực hiện các hành vi vận động cơ bản gồm di chuyển tiến, lùi, di chuyển ngang và chuyển hướng.
-    \item \textbf{Về mô phỏng và thực thi hệ thống hoàn chỉnh:} Xây dựng môi trường mô phỏng trên phần mềm MATLAB nhằm kiểm chứng mô hình toán học và quy luật chuyển động, đồng thời lập trình nhúng và tích hợp toàn bộ hệ thống phần cứng – phần mềm để vận hành, đánh giá thực nghiệm trên robot thực tế.
+    \item \textbf{Nghiên cứu thiết kế cơ khí, mô hình hóa và mô phỏng:} Nghiên cứu, thiết kế cấu trúc cơ khí khung thân và chân robot; xây dựng mô hình toán học động học thuận, động học nghịch, quy hoạch quỹ đạo bàn chân điều biến theo biến pha và quy luật phối hợp dáng đi (Walk, Trot, Pace), kết hợp mô phỏng kiểm chứng trên phần mềm MATLAB.
+    \item \textbf{Chế tạo, lắp ráp phần cứng và phát triển thuật toán điều khiển:} Gia công, lắp ráp hoàn chỉnh kết cấu cơ khí (công nghệ in 3D vật liệu PETG); tích hợp hệ thống điện -- điện tử (12 động cơ bus servo thông minh ST3215-HS, nguồn pin LiPo 3S và vi điều khiển trung tâm Teensy 4.1) và phát triển chương trình điều khiển nhúng thực hiện các hành vi cơ bản như đứng lên, ngồi xuống, di chuyển thẳng, lùi, đi ngang và chuyển hướng trái/phải.
+    \item \textbf{Thử nghiệm và đánh giá hoạt động của robot:} Triển khai vận hành nguyên mẫu robot bốn chân trên địa hình bằng phẳng, đối chiếu kết quả thực nghiệm với mô phỏng để đánh giá toàn diện mức độ đáp ứng của kết cấu cơ khí, tính ổn định của hệ thống điện -- điện tử cũng như khả năng vận động của robot.
 \end{itemize}
 
 \section{Đối tượng nghiên cứu}
