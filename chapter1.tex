@@ -16,57 +16,56 @@ Xuất phát từ những vấn đề trên, đề tài tập trung nghiên cứ
 
 Trong những năm gần đây, các nghiên cứu về robot bốn chân phát triển đồng bộ trên cả hai phương diện: tối ưu hóa kiến trúc phần cứng (cơ khí, truyền động điện, hệ thống điện tử nhúng) và phát triển thuật toán điều khiển vận động nhằm nâng cao độ ổn định, khả năng thích nghi địa hình cũng như hiệu quả năng lượng \cite{fan2024,biswal2021}.
 
-\subsection{Tổng quan về mô hình hệ thống phần cứng (Cơ khí - Điện - Điện tử)}
+\subsection{Tổng quan về mô hình kết cấu cơ khí và động học}
 
-\subsubsection{Mô hình kết cấu cơ khí và các dạng kiến trúc chân}
+Về cấu trúc khung thân tổng thể, robot bốn chân được chia thành hai nhóm chính là robot thân cứng và robot thân linh hoạt có khớp cột sống \cite{fan2024}. Trong khi thân linh hoạt hỗ trợ tăng chiều dài sải bước và hấp thụ xung lực ở các dáng chạy tốc độ cao, kết cấu thân cứng được sử dụng phổ biến hơn nhờ độ cứng vững cơ học cao và đơn giản hóa bài toán mô hình hóa động học.
 
-Về kết cấu tổng thể, robot bốn chân được chia thành hai nhóm chính là robot thân cứng và robot thân linh hoạt có khớp cột sống \cite{fan2024}. Trong khi thân linh hoạt hỗ trợ tăng chiều dài sải bước và hấp thụ xung lực ở các dáng chạy tốc độ cao, kết cấu thân cứng được sử dụng phổ biến hơn nhờ độ cứng vững cao, thuận tiện bố trí các khối điện tử và đơn giản hóa bài toán mô hình hóa toán học.
+Tiếp cận từ góc độ cơ học và động học, cấu trúc chân robot bốn chân được phân loại dựa trên hai tiêu chí cốt lõi: số bậc tự do (DOF) trên mỗi chân và cấu trúc khớp trong chuỗi động học \cite{fan2024,biswal2021}.
 
-Đối với kết cấu chân, các nghiên cứu phân loại theo hai kiến trúc hình thái chính \cite{fan2024,biswal2021}:
+\subsubsection{Phân loại theo số bậc tự do của chân}
 
-\begin{itemize}
-    \item \textbf{Kiến trúc chân dạng bò sát:} Khớp hông đưa đùi hướng ngang ra hai bên thân robot. Kiến trúc này có trọng tâm thấp, diện tích đa giác chân đế rộng giúp tăng độ ổn định tĩnh, nhưng chiều cao gầm thấp, hạn chế khả năng vượt vật cản và tiêu tốn mô-men lớn để giữ thăng bằng thân.
-    \item \textbf{Kiến trúc chân dạng động vật có vú:} Các khâu đùi và cẳng chân bố trí nằm trong mặt phẳng đứng dọc song song với thân robot. Mỗi chân thường có 3 bậc tự do (3-DOF) gồm khớp dạng - khép hông (HAA), khớp gập - duỗi hông (HFE) và khớp gập - duỗi gối (KFE), truyền động theo chuỗi động học nối tiếp hoặc kết hợp cơ cấu thanh truyền song song nhằm đưa khối lượng động cơ về gần khớp hông để giảm quán tính chân \cite{fan2024,bledt2018}.
-\end{itemize}
-
-Trong kiến trúc chân động vật có vú, tùy theo chiều gập của khớp gối/khuỷu của hai chân trước và hai chân sau, cấu hình chân được chia thành bốn dạng tiêu biểu \cite{fan2024,biswal2021}:
+Số bậc tự do quyết định trực tiếp kích thước không gian thao tác của bàn chân, khả năng thích nghi địa hình cũng như độ phức tạp của hệ phương trình động học thuận và động học nghịch:
 
 \begin{itemize}
-    \item \textbf{Cấu hình all-elbow (tất cả khuỷu chân hướng về phía sau):} Cả bốn chân đều gập khớp về phía sau. Cấu hình này thuận lợi cho việc chống đỡ lực đẩy khi leo dốc hoặc kéo tải, nhưng làm giảm khả năng vươn chân về phía trước để vượt chướng ngại vật.
-    \item \textbf{Cấu hình all-knee (tất cả đầu gối hướng về phía trước):} Cả bốn chân đều có khớp gối gập về phía trước. Cấu hình này mang lại tính đối xứng hình học cao giữa chân trước và chân sau, cho phép sử dụng chung một mô hình động học, đồng thời giữ khoảng hở rộng ở vùng giữa thân để tránh va chạm giữa hai cặp chân khi sải bước dài.
-    \item \textbf{Cấu hình elbow-knee hay dạng chữ O:} Hai chân trước hướng gối về phía trước và hai chân sau hướng khuỷu về phía sau. Cấu hình này triệt tiêu nguy cơ va chạm giữa các chân ở giữa thân và mở rộng không gian thao tác, nhưng đòi hỏi giải thuật điều khiển bù lệch tâm phức tạp hơn.
-    \item \textbf{Cấu hình knee-elbow hay dạng chữ X:} Hai chân trước hướng khuỷu về phía sau và hai chân sau hướng gối về phía trước (tương tự động vật có vú trong tự nhiên như chó, mèo). Cấu hình này tối ưu phân bố phản lực mặt đất và giảm dao động dọc trục thân khi chạy, nhưng dễ xảy ra va chạm giữa chân trước và chân sau ở vùng trung tâm nếu sải bước lớn.
+    \item \textbf{Chân 1 bậc tự do (1-DOF):} Mỗi chân chỉ sử dụng một khớp quay chủ động tại hông kết hợp với cơ cấu thanh truyền liên kết kín (như cơ cấu Theo Jansen hoặc Klann) để dẫn động đầu bàn chân theo một quỹ đạo khép kín cố định. Cấu trúc này có ưu điểm gọn nhẹ, nguyên lý đơn giản nhưng không thể thay đổi linh hoạt chiều cao nhấc chân, độ dài sải bước hay hướng di chuyển.
+    \item \textbf{Chân 2 bậc tự do (2-DOF):} Mỗi chân gồm hai khớp quay chủ động có trục song song, hoạt động trong mặt phẳng đứng dọc gồm khớp gập - duỗi hông (HFE) và khớp gập - duỗi gối (KFE). Cấu hình 2-DOF cho phép điều khiển độc lập tọa độ bàn chân $(x, z)$ trong mặt phẳng dọc để thay đổi dáng đi và bước qua vật cản, tuy nhiên do thiếu bậc tự do chuyển động ngang nên robot bị hạn chế khả năng đi ngang và xoay chuyển hướng linh hoạt.
+    \item \textbf{Chân 3 bậc tự do (3-DOF):} Đây là cấu hình động học tiêu chuẩn trên đa số robot bốn chân hiện nay \cite{fan2024,biswal2021}. Bên cạnh hai khớp trong mặt phẳng đứng dọc (HFE, KFE), mỗi chân được bổ sung thêm khớp dạng - khép hông (HAA) có trục quay dọc theo thân robot. Sự kết hợp ba khớp quay vuông góc giúp bàn chân đạt được vị trí không gian ba chiều đầy đủ $(x, y, z)$, đáp ứng trọn vẹn các chuyển động tiến, lùi, đi ngang và quay tại chỗ.
+    \item \textbf{Chân từ 4 bậc tự do trở lên ($\ge$ 4-DOF):} Bổ sung thêm khớp cổ chân hoặc khớp phụ trợ nhằm tạo tính dư dẫn động học, mở rộng không gian thao tác và chủ động điều chỉnh góc tiếp xúc giữa bàn chân với mặt đất. Tuy nhiên, cấu trúc này làm tăng đáng kể khối lượng phần chân chuyển động, độ phức tạp cơ khí và khối lượng tính toán động học.
 \end{itemize}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.8\textwidth]{các cấu hình chân.pdf}
-    \caption{Hình minh hoạ các cấu hình chân tiêu biểu: a) cấu hình all-elbow; b) cấu hình all-knee; c) cấu hình elbow-knee; d) cấu hình knee-elbow \cite{fan2024}}
+    % \includegraphics[width=0.85\textwidth]{figures/phan_loai_dof_chan.png}
+    \caption{Sơ đồ cấu trúc động học chân robot bốn chân theo số bậc tự do: a) 1-DOF cơ cấu thanh truyền; b) 2-DOF (HFE, KFE); c) 3-DOF (HAA, HFE, KFE).}
+    \label{fig:leg_dof}
 \end{figure}
 
-\subsubsection{Mô hình cơ cấu chấp hành và hệ thống năng lượng (Điện)}
+\subsubsection{Phân loại theo cấu trúc khớp và chuỗi động học}
 
-Cơ cấu chấp hành quyết định trực tiếp đến khả năng chịu tải, tốc độ đáp ứng và chiến lược điều khiển của robot bốn chân. Các mô hình truyền động phổ biến hiện nay bao gồm \cite{fan2024,bledt2018}:
-
-\begin{itemize}
-    \item \textbf{Truyền động thủy lực:} Có mật độ công suất rất lớn, chịu va đập tốt (tiêu biểu như Boston Dynamics BigDog, Spot đời đầu), nhưng kết cấu cồng kềnh, hiệu suất năng lượng thấp, tiếng ồn lớn và chi phí chế tạo cao.
-    \item \textbf{Truyền động điện chuẩn trực tiếp (Quasi-Direct Drive - QDD):} Sử dụng động cơ không chổi than (BLDC) mật độ mô-men cao kết hợp hộp giảm tốc hành tinh tỷ số truyền thấp (thường dưới 10:1) \cite{bledt2018}. Mô hình này cho phép cảm nhận lực tiếp xúc qua dòng điện pha mà không cần cảm biến lực ở bàn chân (như MIT Cheetah 3, Unitree A1), nhưng đòi hỏi bộ điều khiển dòng/mô-men tốc độ cao và chi phí phần cứng lớn.
-    \item \textbf{Cơ cấu chấp hành đàn hồi nối tiếp (Series Elastic Actuator - SEA):} Bổ sung phần tử đàn hồi giữa hộp giảm tốc và tải (như robot ANYmal) nhằm hấp thụ xung lực va chạm với mặt đất và đo mô-men thông qua độ biến dạng lò xo, song làm tăng độ phức tạp cơ khí và hạn chế băng thông điều khiển vị trí.
-    \item \textbf{Động cơ servo tích hợp (Integrated Smart Bus Servo):} Tích hợp động cơ điện một chiều/không chổi than, hộp giảm tốc tỷ số truyền cao, bộ mã hóa vị trí (encoder) và mạch vòng điều khiển PID nội bộ trong một vỏ bọc nhỏ gọn, giao tiếp qua bus nối tiếp \cite{st3215hs}. Mô hình này có chi phí hợp lý, dễ tích hợp và phù hợp với các nền tảng robot bốn chân cỡ nhỏ phục vụ nghiên cứu, giảng dạy.
-\end{itemize}
-
-Về hệ thống năng lượng, pin Lithium-Polymer (LiPo) được sử dụng rộng rãi nhờ mật độ năng lượng cao, dòng xả tức thời lớn và điện áp phù hợp trực tiếp với dải làm việc của các bộ điều khiển động cơ.
-
-\subsubsection{Mô hình kiến trúc điện tử, cảm biến và truyền thông}
-
-Hệ thống điện tử của robot bốn chân thường được tổ chức theo một trong hai kiến trúc chính \cite{fan2024,bledt2018}:
+Với cùng một số bậc tự do (phổ biến nhất là cấu hình 3-DOF), loại khớp, vị trí tương đối giữa các trục khớp và cách bố trí cơ cấu truyền động tạo ra các biến thể khác nhau về đặc tính động học, động lực học và không gian làm việc:
 
 \begin{itemize}
-    \item \textbf{Kiến trúc phân cấp (máy tính nhúng kết hợp vi điều khiển thời gian thực):} Máy tính nhúng (SBC) đảm nhiệm các tác vụ tính toán cấp cao như lập kế hoạch quỹ đạo, xử lý thị giác hoặc suy luận mạng nơ-ron, trong khi vi điều khiển thời gian thực (MCU) thực hiện vòng lặp điều khiển khớp và thu thập dữ liệu cảm biến ở tần số cao (từ 500 Hz đến 1 kHz).
-    \item \textbf{Kiến trúc tập trung trên vi điều khiển hiệu năng cao:} Sử dụng vi điều khiển lõi ARM Cortex-M tốc độ cao tích hợp bộ xử lý số thực (FPU) để thực hiện đồng thời việc sinh quỹ đạo, giải động học và phát lệnh điều khiển khớp, giúp giảm độ trễ hệ thống và tối ưu kích thước, công suất tiêu thụ cho robot cỡ nhỏ \cite{teensy}.
+    \item \textbf{Phân loại theo loại khớp động và vị trí trục khớp:} Đa số robot bốn chân sử dụng cấu trúc toàn khớp quay (chuỗi RRR) nhờ kết cấu gọn, độ bền cao và dễ bảo vệ cơ cấu truyền động, trong khi một số thiết kế chuyên biệt kết hợp khớp tịnh tiến (chuỗi RRP hoặc PRR dạng ống lồng) để thu gọn không gian làm việc theo phương đứng. Bên cạnh đó, tại cụm hông của chân 3-DOF, hai trục khớp HAA và HFE có thể bố trí đồng quy tại một điểm (giúp đơn giản hóa phương trình động học nghịch) hoặc đặt lệch tâm (offset) nhằm mở rộng biên độ góc quay mà không gây va chạm cơ khí.
+    \item \textbf{Phân loại theo chuỗi truyền động (Nối tiếp và Song song):}
+    \begin{itemize}
+        \item \textit{Chuỗi động học nối tiếp (Serial chain):} Các khớp dẫn động được bố trí trực tiếp tại từng trục khớp (HAA, HFE, KFE). Cấu trúc này có kết cấu cơ khí gọn, không gian thao tác rộng và các phương trình động học thuận, động học nghịch có dạng giải tích tường minh; nhược điểm là mô-men quán tính phần chân chuyển động lớn do khâu đùi phải mang theo khối lượng của cụm khớp gối.
+        \item \textit{Chuỗi động học kết hợp thanh truyền song song / truyền động đai:} Khâu dẫn động khớp gối được dời lên bố trí đồng trục hoặc gần cụm khớp hông và truyền chuyển động xuống cẳng chân thông qua cơ cấu thanh truyền bốn khâu hoặc dây đai [1], [3]. Giải pháp này làm giảm đáng kể quán tính của khâu động khi vung chân tốc độ cao, đổi lại kết cấu cơ khí phức tạp hơn và xuất hiện thêm các phương trình ràng buộc hình học trong mô hình động học.
+    \end{itemize}
+    \item \textbf{Phân loại theo hướng trục khớp và hình thái chân:}
+    \begin{itemize}
+        \item \textit{Kiến trúc dạng bò sát:} Trục khớp hông đặt thẳng đứng hoặc nghiêng ngang, đưa khâu đùi hướng ra hai bên thân. Cấu trúc này có trọng tâm thấp và đa giác chân đế rộng giúp tăng ổn định tĩnh, nhưng chiều cao gầm thấp và tiêu tốn mô-men giữ lớn tại khớp hông.
+        \item \textit{Kiến trúc dạng động vật có vú:} Các khâu đùi và cẳng chân nằm trong mặt phẳng đứng dọc song song với thân robot, giúp chịu tải trọng thẳng đứng hiệu quả và tối ưu chiều dài sải bước \cite{fan2024,biswal2021}. Tùy theo chiều gập của khớp gối/khuỷu giữa hai chân trước và hai chân sau, cấu hình khớp được chia thành bốn dạng tiêu biểu \cite{fan2024,biswal2021}: \textbf{all-elbow} (cả bốn khuỷu chân hướng về phía sau, thuận lợi tạo lực đẩy và tránh vướng bậc thang phía trước), \textbf{all-knee} (cả bốn đầu gối hướng về phía trước, tạo tính đối xứng động học hoàn toàn giữa chân trước và chân sau), \textbf{elbow-knee} hay dạng chữ O (hai chân trước hướng gối về trước, hai chân sau hướng khuỷu về sau, triệt tiêu va chạm vùng giữa thân) và \textbf{knee-elbow} hay dạng chữ X (hai chân trước hướng khuỷu về sau, hai chân sau hướng gối về trước tương tự động vật có vú tự nhiên, tối ưu phân bố phản lực nhưng dễ va chạm giữa các chân khi sải bước lớn).
+    \end{itemize}
 \end{itemize}
 
-Để kết nối đồng thời 12 khớp chủ động, các chuẩn truyền thông công nghiệp và nhúng như CAN bus, EtherCAT hoặc UART bán song công tốc độ cao (1 Mbps) thường được áp dụng \cite{bledt2018,st3215hs}. Về hệ thống cảm biến, bên cạnh encoder đo góc khớp, các robot bốn chân hiện đại tích hợp thêm cảm biến quán tính (IMU) để ước lượng góc nghiêng thân (Roll, Pitch, Yaw) và cảm biến lực/công tắc tiếp xúc tại bàn chân nhằm phục vụ điều khiển phản hồi vòng kín.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{các cấu hình chân.pdf}
+    \caption{Minh họa bốn cấu hình hướng khớp gối/khuỷu tiêu biểu: a) all-elbow; b) all-knee; c) elbow-knee; d) knee-elbow \cite{fan2024}.}
+    \label{fig:leg_kinematic_configs}
+\end{figure}
+
+%===============================%
 
 \subsection{Tổng quan về các phương pháp điều khiển vận động}
 
