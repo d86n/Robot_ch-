@@ -1,0 +1,427 @@
+\RequirePackage{fix-cm}
+\documentclass[12pt, a4paper]{report}
+
+\usepackage{titlesec}
+\usepackage[fontsize=13pt]{fontsize}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{graphicx}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{svg}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{enumitem}
+\setlist[itemize,1]{label=$\circ$}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\usepackage[
+    backend=biber,
+    style=ieee,
+    sorting=none,
+    defernumbers=true
+]{biblatex}
+\DeclareLanguageMapping{vietnamese}{english}
+\addbibresource{tai_lieu_tham_khao.bib}
+\usepackage{multirow}
+
+\geometry{
+    a4paper,
+    left=3cm,
+    right=2cm,
+    top=2.5cm,
+    bottom=3cm
+}
+
+% 1. Đổi số thứ tự thành a), b), c)...
+\renewcommand{\thesubsubsection}{\alph{subsubsection})}
+
+% 2. Định dạng lại tiêu đề \subsubsection (Font thường, cỡ chuẩn, in đậm)
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries} % Định dạng font chữ
+  {\thesubsubsection}               % Số thứ tự (sẽ hiển thị a), b)...)
+  {1em}                             % Khoảng cách giữa số và tiêu đề
+  {}                                
+
+\usepackage{eso-pic}
+
+\newcommand{\coverborder}{%
+    \AddToShipoutPictureBG*{%
+        \AtPageLowerLeft{%
+            \begin{tikzpicture}[overlay]
+                % Viền ngoài
+                \draw[line width=1.5pt]
+                    (1.5cm,1.5cm)
+                    rectangle
+                    (\paperwidth-1.5cm,\paperheight-1.5cm);
+
+                % Viền trong
+                \draw[line width=0.5pt]
+                    (1.7cm,1.7cm)
+                    rectangle
+                    (\paperwidth-1.7cm,\paperheight-1.7cm);
+            \end{tikzpicture}%
+        }%
+    }%
+}
+
+\setstretch{1.25}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black,
+    urlcolor=blue
+}
+
+\title{Robot chó}
+\author{Nguyễn Văn Diễn}
+\date{June 2026}
+
+\begin{document}
+
+\newgeometry{
+    left=2.5cm,
+    right=2.5cm,
+    top=2.5cm,
+    bottom=2.5cm
+}
+
+% Bắt đầu trang bìa, ẩn số trang
+\thispagestyle{empty}
+
+\thispagestyle{empty}
+\coverborder
+
+\begin{center}
+
+    % --- PHẦN 1: TÊN TRƯỜNG ---
+    \textbf{\large ĐẠI HỌC QUỐC GIA HÀ NỘI}\\
+    \textbf{\large TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}
+    
+    \vspace{2cm}
+    
+    % --- PHẦN 2: LOGO TRƯỜNG ---
+    % Bạn thay 'logo_vnu.png' bằng tên file ảnh logo thực tế của bạn
+    % Nếu chưa có ảnh, bạn có thể comment dòng \includegraphics lại và dùng lệnh \rule thay thế
+    \includegraphics{logo uet.pdf}
+    % \rule{3.5cm}{3.5cm} % Tạo một hình vuông đen làm placeholder nếu chưa có logo
+
+    \vspace{3mm}
+    
+    % --- PHẦN 3: TÊN SINH VIÊN ---
+    \textbf{\large Nguyễn Văn Diễn}
+    
+    \vspace{3.5cm}
+    
+    % --- PHẦN 4: TÊN ĐỀ TÀI ---
+    \textbf{\LARGE NGHIÊN CỨU, THIẾT KẾ ROBOT DI ĐỘNG DI CHUYỂN BẰNG BỐN CHÂN}
+    
+    \vspace{4cm}
+    
+    % --- PHẦN 5: LOẠI ĐỒ ÁN VÀ NGÀNH ---
+    \textbf{\large ĐỒ ÁN TỐT NGHIỆP ĐẠI HỌC HỆ CHÍNH QUY}\\
+    \textbf{\large Ngành: Kỹ thuật Robot}
+    
+    \vfill % Tự động đẩy phần dưới xuống sát đáy
+    
+    % --- PHẦN 6: ĐỊA DANH VÀ NĂM ---
+    \textbf{HÀ NỘI - 2026}\\
+    \vspace*{1cm}
+
+\end{center}
+
+\newpage
+
+\thispagestyle{empty}
+
+\thispagestyle{empty}
+\coverborder
+
+\begin{center}
+
+    % --- PHẦN 1: TÊN TRƯỜNG ---
+    \textbf{\large ĐẠI HỌC QUỐC GIA HÀ NỘI}\\
+    \textbf{\large TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}
+    
+    \vspace{3cm} % Khoảng cách thay cho Logo
+    
+    % --- PHẦN 2: TÊN SINH VIÊN ---
+    \textbf{Nguyễn Văn Diễn}\\
+    
+    \vspace{3cm}
+    
+    % --- PHẦN 3: TÊN ĐỀ TÀI ---
+    \textbf{\LARGE NGHIÊN CỨU, THIẾT KẾ ROBOT DI ĐỘNG DI CHUYỂN BẰNG BỐN CHÂN}
+    
+    \vspace{4.5cm}
+    
+    % --- PHẦN 4: LOẠI ĐỒ ÁN VÀ NGÀNH ---
+    \textbf{\large ĐỒ ÁN TỐT NGHIỆP ĐẠI HỌC HỆ CHÍNH QUY}\\
+    \textbf{Ngành: Kỹ thuật Robot}
+    
+\end{center}
+
+    % --- PHẦN 5: CÁN BỘ HƯỚNG DẪN (Căn lề trái) ---
+    \vspace{1.5cm}
+    \begin{flushleft}
+        \hspace*{1cm} % Thụt lề một chút cho đẹp so với viền
+        \textbf{Cán bộ hướng dẫn:} \textbf{TS. Phạm Duy Hưng}\\
+        \hspace*{1cm}
+        
+        \vspace{1cm}
+        
+        % \hspace*{1cm}
+        % \textbf{Cán bộ đồng hướng dẫn:} \textit{(nếu có - chữ thường, 14pt, đậm)}\\
+        % \hspace*{1cm}
+        % \textit{(Họ tên)}
+    \end{flushleft}
+
+\begin{center}
+    \vfill % Tự động đẩy phần dưới xuống sát đáy
+    
+    % --- PHẦN 6: ĐỊA DANH VÀ NĂM ---
+    \textbf{HÀ NỘI - 2026}
+    \vspace*{0.5cm}
+\end{center}
+
+\restoregeometry
+
+% Trang tóm tắt
+
+\thispagestyle{empty}
+
+\begin{center}
+    \textbf{\large TÓM TẮT ĐỒ ÁN}
+\end{center}
+
+\vspace{0.5cm}
+
+% --- NỘI DUNG TÓM TẮT ---
+Robot bốn chân đang ngày càng được quan tâm nghiên cứu nhờ khả năng di chuyển linh hoạt và thích nghi tốt trong các môi trường có địa hình phức tạp. Tuy nhiên, việc phát triển hoàn chỉnh một mẫu robot bốn chân đòi hỏi sự kết hợp đồng bộ từ khâu tính toán thiết kế cơ khí, tích hợp hệ thống điện - điều khiển đến giải quyết bài toán phối hợp chuyển động nhiều bậc tự do. Do đó, việc nghiên cứu, thiết kế, chế tạo và thử nghiệm một nền tảng robot bốn chân hoàn chỉnh nhằm từng bước làm chủ công nghệ chế tạo và điều khiển dòng robot này có ý nghĩa khoa học và thực tiễn thiết thực.
+
+Bám sát mục tiêu làm chủ công nghệ, đồ án thực hiện đồng bộ các nội dung từ nghiên cứu, thiết kế, chế tạo đến thử nghiệm một mẫu robot bốn chân có kết cấu thân cứng với 12 bậc tự do (mỗi chân gồm ba khớp quay chủ động). Về cơ sở lý thuyết, đồ án nghiên cứu cấu trúc hệ thống, xây dựng mô hình động học thuận, động học nghịch và thuật toán tạo dáng đi thông qua quỹ đạo bàn chân kết hợp quan hệ pha giữa các chân. Về thiết kế và chế tạo phần cứng, kết cấu cơ khí khung thân và các khâu chân được tính toán, mô hình hóa và gia công bằng công nghệ in 3D; hệ thống điện - điều khiển được thiết kế và tích hợp sử dụng bộ điều khiển trung tâm Teensy 4.1, nguồn pin LiPo 3S cùng 12 động cơ servo thông minh ST3215-HS. Về kiểm chứng và thử nghiệm, thuật toán điều khiển được khảo sát qua mô phỏng trên phần mềm MATLAB trước khi triển khai vận hành trên nguyên mẫu thực tế với các chuyển động cơ bản gồm di chuyển thẳng, chuyển hướng trái và chuyển hướng phải. Trên cơ sở kết quả mô phỏng và thực nghiệm, đồ án đánh giá mức độ đáp ứng của kết cấu cơ khí, tính ổn định của hệ thống điện - điều khiển cũng như khả năng vận động của robot, từ đó chỉ ra những hạn chế và đề xuất hướng phát triển tiếp theo.
+
+\vspace{0.5cm}
+
+% --- TỪ KHÓA ---
+\noindent\textit{\textbf{Từ khóa:} Robot bốn chân, động học nghịch, quỹ đạo bàn chân, điều khiển dáng đi.}
+
+\newpage
+
+\thispagestyle{empty}
+
+\begin{center}
+    \textbf{\Large LỜI CAM ĐOAN}
+\end{center}
+
+\vspace{1cm}
+
+% --- NỘI DUNG ---
+Em xin cam đoan Đồ án tốt nghiệp với đề tài: \textbf{``NGHIÊN CỨU, THIẾT KẾ ROBOT DI ĐỘNG DI CHUYỂN BẰNG BỐN CHÂN''} là công trình nghiên cứu của bản thân em, được thực hiện dưới sự hướng dẫn của \textbf{TS. Phạm Duy Hưng}.
+
+Các số liệu, kết quả nêu trong Đồ án tốt nghiệp là trung thực và chưa từng được ai công bố trong bất kỳ công trình nào khác. Em xin cam đoan không sao chép các tài liệu, công trình nghiên cứu của người khác mà không chỉ rõ trong tài liệu tham khảo.
+
+Nếu có bất kỳ sự gian lận nào, em xin chịu hoàn toàn trách nhiệm trước Hội đồng bảo vệ và Nhà trường.
+
+\vspace{1.5cm}
+
+\begin{flushright}
+    Hà Nội, ngày ... tháng ... năm 2026 \\
+    \vspace{0.5cm}
+    \begin{minipage}[t]{0.4\textwidth}
+        \centering
+        Sinh viên thực hiện\par
+        \vspace{2cm}
+        \textbf{Nguyễn Văn Diễn}
+    \end{minipage}
+\end{flushright}
+
+\newpage
+
+\begin{center}
+\textbf{\Large{LỜI CẢM ƠN}}
+\end{center}
+
+Em xin cảm ơn thầy Phạm Duy Hưng và mọi người trong lab đã hỗ trợ, giúp đỡ em hoàn thành đồ án này.
+
+Do thời gian và điều kiện nghiên cứu còn hạn chế nên đồ án không tránh khỏi việc còn những sai sót.
+Em rất mong nhận được sự thông cảm và đóng góp ý kiến từ quý người đọc. Em xin chân thành cảm ơn!
+
+\begin{flushright}
+    Hà Nội, ngày ... tháng ... năm 2026 \\
+    \vspace{0.5cm}
+    \begin{minipage}[t]{0.4\textwidth}
+        \centering
+        Sinh viên thực hiện\par
+        \vspace{2cm}
+        \textbf{Nguyễn Văn Diễn}
+    \end{minipage}
+\end{flushright}
+
+\newpage
+
+\begin{center}
+    {\large\bfseries PHÊ DUYỆT CỦA CÁN BỘ HƯỚNG DẪN}
+\end{center}
+
+\vspace{0.5cm}
+\setlength{\parindent}{1cm}
+
+\noindent
+Bằng văn bản này, tôi chấp thuận rằng đồ án ở dạng hiện tại đã sẵn sàng cho
+hội đồng thẩm định như một yêu cầu đối với Bằng Kỹ sư ngành Kỹ thuật Robot
+tại Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội.
+
+
+% Cách 1: Đưa cả cụm ngày tháng và chữ ký vào chung một khối căn phải
+\begin{flushright}
+    Hà Nội, ngày ... tháng ... năm 2026 \\
+    \vspace{0.5cm}
+    \begin{minipage}[t]{0.4\textwidth}
+        \centering
+        Cán bộ hướng dẫn\par
+        \vspace{2cm}
+        \textbf{TS. Phạm Duy Hưng}
+    \end{minipage}
+\end{flushright}
+
+\newpage
+
+\addtocontents{toc}{\protect\thispagestyle{empty}}
+\tableofcontents
+\thispagestyle{empty}
+
+\newpage
+
+\chapter*{MỞ ĐẦU}
+
+\section*{Tính cấp thiết của đề tài}
+
+Robot di động ngày càng được quan tâm nghiên cứu nhờ khả năng thay thế con người thực hiện các nhiệm vụ trong môi trường phức tạp hoặc nguy hiểm. Trong khi robot bánh xe và robot bánh xích có ưu thế về tốc độ và khả năng điều khiển trên địa hình bằng phẳng, khả năng di chuyển của chúng bị hạn chế trên địa hình gồ ghề hoặc có nhiều vật cản. Ngược lại, robot di chuyển bằng chân có khả năng lựa chọn vị trí tiếp xúc với mặt đất, từ đó nâng cao tính linh hoạt và khả năng thích nghi với địa hình.
+
+Trong các cấu hình robot di chuyển bằng chân, robot bốn chân có sự cân bằng giữa khả năng vận động, độ ổn định và độ phức tạp của hệ thống. Những ưu điểm này mở ra tiềm năng ứng dụng trong nhiều lĩnh vực như kiểm tra công nghiệp, vận chuyển hàng hóa, thăm dò địa hình và tìm kiếm cứu hộ.
+
+Tuy nhiên, việc thiết kế và điều khiển robot bốn chân vẫn đặt ra nhiều thách thức do hệ thống có nhiều bậc tự do, yêu cầu phối hợp chuyển động giữa các chân và duy trì sự ổn định trong quá trình di chuyển. Xuất phát từ những vấn đề trên, đề tài tập trung nghiên cứu, thiết kế, chế tạo và thử nghiệm hoàn chỉnh một nguyên mẫu robot bốn chân trên cơ sở kế thừa các mô hình toán học đã công bố, kết hợp chặt chẽ giữa mô phỏng và thực nghiệm nhằm từng bước làm chủ công nghệ từ khâu thiết kế cơ khí, tích hợp hệ thống điện - điều khiển đến thuật toán vận hành dòng robot này.
+
+\section*{Ý nghĩa khoa học và thực tiễn}
+
+Đề tài mang lại giá trị thiết thực cả về mặt học thuật lẫn ứng dụng thông qua mục tiêu từng bước làm chủ toàn diện quy trình công nghệ phát triển robot bốn chân, bao gồm từ khâu tính toán thiết kế cơ khí, gia công chế tạo, tích hợp hệ thống điện -- điều khiển đến xây dựng và phát triển chương trình điều khiển chuyển động. Về phương diện khoa học, đồ án góp phần làm rõ và kiểm chứng thực nghiệm mối liên hệ giữa mô hình động học, bài toán quy hoạch quỹ đạo bàn chân và sự phối hợp pha giữa các chân khi triển khai các mô hình toán học đã công bố lên hệ thống vật lý thực tế. Về phương diện thực tiễn, kết quả của đề tài tạo ra một nền tảng robot bốn chân hoàn chỉnh, đồng bộ cả về phần cứng lẫn phần mềm, có khả năng thực hiện ổn định các chuyển động cơ bản và đóng vai trò làm mô hình trực quan phục vụ học tập, nghiên cứu cũng như làm cơ sở để tiếp tục phát triển các thuật toán điều khiển nâng cao trong tương lai.
+
+\section*{Mục tiêu đề tài}
+
+Mục tiêu tổng quát của đề tài là nghiên cứu, thiết kế, chế tạo và xây dựng hoàn chỉnh một robot bốn chân bao gồm hệ thống cơ khí, điện, điện tử và điều khiển hành vi, đồng thời đánh giá khả năng hoạt động của robot thông qua mô phỏng và thực nghiệm.
+
+Các mục tiêu cụ thể bao gồm:
+
+\begin{itemize}
+    \item Nghiên cứu, thiết kế cấu trúc cơ khí; xây dựng mô hình hóa và mô phỏng hệ thống động học, quỹ đạo bàn chân cũng như quy luật phối hợp chuyển động giữa các chân của robot bốn chân.
+    \item Chế tạo, lắp ráp hoàn chỉnh hệ thống cơ khí, tích hợp hệ thống điện - điện tử và phát triển thuật toán điều khiển trên hệ thống nhúng nhằm thực hiện các hành vi cơ bản như đứng lên, ngồi xuống, di chuyển thẳng, chuyển hướng trái và chuyển hướng phải.
+    \item Thử nghiệm và đánh giá toàn diện khả năng hoạt động của robot thông qua đối chiếu kết quả mô phỏng và thực nghiệm trên nguyên mẫu thực tế.
+\end{itemize}
+
+\section*{Đối tượng và phạm vi nghiên cứu}
+
+\textbf{Đối tượng nghiên cứu:} Robot bốn chân có kết cấu thân cứng, cấu hình chân all-elbow, mỗi chân gồm ba khớp quay chủ động. Nội dung nghiên cứu tập trung vào mô hình động học, quỹ đạo bàn chân, sự phối hợp dáng đi và phương pháp điều khiển chuyển động của robot.
+
+\textbf{Phạm vi nghiên cứu:}
+
+\begin{itemize}
+    \item Kế thừa và áp dụng mô hình quỹ đạo bàn chân từ công trình nghiên cứu đã công bố.
+    \item Điều khiển chuyển động dựa trên mô hình động học.
+    \item Thực hiện các chuyển động cơ bản, bao gồm di chuyển thẳng, chuyển hướng trái và chuyển hướng phải.
+    \item Khảo sát chuyển động của robot trên địa hình bằng phẳng.
+\end{itemize}
+
+\section*{Phương pháp nghiên cứu}
+
+Đề tài được thực hiện thông qua sự kết hợp giữa các phương pháp nghiên cứu sau:
+
+\begin{itemize}
+    \item \textbf{Nghiên cứu lý thuyết:} Khảo sát các công trình nghiên cứu liên quan đến robot bốn chân, phân tích và lựa chọn mô hình toán học, phương pháp điều khiển phù hợp.
+    \item \textbf{Mô phỏng:} Sử dụng phần mềm MATLAB để khảo sát mô hình động học, quỹ đạo bàn chân và sự phối hợp chuyển động giữa các chân.
+    \item \textbf{Thiết kế và thực nghiệm:} Thiết kế, chế tạo robot, tích hợp phần cứng và triển khai thuật toán điều khiển trên hệ thống thực tế.
+    \item \textbf{Phân tích và đánh giá:} Phân tích kết quả mô phỏng và thực nghiệm, đánh giá khả năng vận động, xác định các hạn chế của phương pháp điều khiển và hệ thống được xây dựng.
+\end{itemize}
+
+\section*{Nội dung nghiên cứu}
+
+Nội dung đồ án được tổ chức thành năm chương:
+
+\begin{itemize}
+    \item \textbf{Chương 1. Tổng quan nghiên cứu:} Trình bày tổng quan về robot bốn chân và các phương pháp điều khiển chuyển động, từ đó phân tích và lựa chọn phương pháp điều khiển phù hợp với đề tài.
+    \item \textbf{Chương 2. Cơ sở lý thuyết và mô hình toán học:} Trình bày mô hình động học, cơ sở lý thuyết về dáng đi, mô hình quỹ đạo bàn chân và quy luật phối hợp chuyển động giữa các chân.
+    \item \textbf{Chương 3. Thiết kế và xây dựng hệ thống:} Trình bày quá trình thiết kế cơ khí, hệ thống điện, thuật toán điều khiển và triển khai phần mềm trên hệ thống nhúng.
+    \item \textbf{Chương 4. Kết quả mô phỏng, thực nghiệm và thảo luận:} Trình bày kết quả mô phỏng và thực nghiệm, phân tích và đánh giá khả năng vận động cũng như những hạn chế của hệ thống.
+    \item \textbf{Chương 5. Kết luận và hướng phát triển:} Nêu kết luận và hướng phát triển đồ án.
+\end{itemize}
+
+
+\include{chapter1}
+\include{chapter2}
+\include{chapter3}
+\include{chapter4}
+\include{chapter5}
+
+% chương 1
+% giới thiệu: đặt vấn đề về thiết kế robot
+% II. nghiên cứu tổng quan: mô hình điều khiển
+% chọn mô hình đk
+% III. Mục tiêu đồ án: mục tiêu thành phần, xây dựng hệ thống thật, đánh giá
+% IV. giới hạn vấn đề
+% 
+%Chương 2: kiến thức nền
+% mô hình động học, động lực học
+% mô hình chuyển động quỹ đạo
+
+% chương 3: thiết kế hệ thống
+% hệ thống phần cứng
+% phần mềm (thuật toán): thiết kế điều khiển
+
+% chương 4: thí nghiệm và thảo luận
+% thí nghiệm mô phỏng + thiết kế
+% hành vi cơ bản: đi thẳng, trái/phải
+% thảo luận: thiết kế
+
+\nocite{*}
+
+\printbibheading[
+    heading=bibintoc,
+    title={TÀI LIỆU THAM KHẢO}
+]
+
+\printbibliography[
+    heading=subbibliography,
+    title={Tiếng Việt},
+    keyword=vietnamese
+]
+
+\printbibliography[
+    heading=subbibliography,
+    title={Tiếng Anh},
+    keyword=english
+]
+
+\appendix
+
+\renewcommand{\chaptername}{Phụ lục}
+
+\chapter{Bản vẽ thiết kế}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{bản vẽ.PDF}
+    \caption{Bản vẽ thiết kế robot}
+\end{figure}
+
+\end{document}

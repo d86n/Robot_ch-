@@ -1,0 +1,130 @@
+\chapter{Tổng quan đề tài}
+
+Chương này trình bày tính cấp thiết của việc nghiên cứu robot di động bốn chân, đồng thời khảo sát tổng quan các mô hình hệ thống phần cứng (cơ khí, điện, điện tử) và các phương pháp điều khiển vận động tiêu biểu hiện nay. Trên cơ sở phân tích, đánh giá ưu nhược điểm của từng hướng tiếp cận, chương này xác định lựa chọn mô hình hệ thống phù hợp, làm rõ mục tiêu, đối tượng và giới hạn phạm vi nghiên cứu của đồ án.
+
+\section{Đặt vấn đề}
+
+Robot di động ngày càng được quan tâm nghiên cứu nhờ khả năng thay thế con người thực hiện các nhiệm vụ trong môi trường phức tạp hoặc nguy hiểm. Trong khi robot có bánh ưu thế về tốc độ và khả năng điều khiển trên địa hình bằng phẳng, khả năng di chuyển của chúng bị hạn chế trên các địa hình gồ ghề, nền đất mềm hoặc có nhiều vật cản. Ngược lại, robot di chuyển bằng chân có khả năng lựa chọn vị trí tiếp xúc với mặt đất, từ đó nâng cao tính linh hoạt và khả năng thích nghi với địa hình.
+
+Trong các cơ cấu robot di chuyển bằng chân, robot bốn chân có sự cân bằng giữa khả năng vận động, độ ổn định và độ phức tạp của hệ thống. Những ưu điểm này mở ra tiềm năng ứng dựng trong nhiều lĩnh vực như kiểm tra công nghiệp, vận chuyển hàng hoá, thăm dò địa hình và tìm kiếm cứu hộ.
+
+Tuy nhiên, việc thiết kế và điều khiển robot bốn chân vẫn đặt ra nhiều thách thức do hệ thống có nhiều bậc tự do, yêu cầu phối hợp chuyển động giữa các chân và duy trì sự ổn định trong quá trình di chuyển. Do đó, việc xây dựng mô hình toán học, lập quỹ đạo chuyển động và phát triển thuật toán điều khiển phù hợp đóng vai trò quan trọng đối với khả năng vận động của robot.
+
+Xuất phát từ những vấn đề trên, đề tài tập trung nghiên cứu, thiết kế và xây dựng hệ thống điều khiển chuyển động cho robot bốn chân, kết hợp mô phỏng và thực nghiệm nhằm kiểm chứng tính khả thi của phương pháp điều khiển được lựa chọn.
+
+\section{Tổng quan nghiên cứu}
+
+Trong những năm gần đây, các nghiên cứu về robot bốn chân phát triển đồng bộ trên cả hai phương diện: tối ưu hóa kiến trúc phần cứng (cơ khí, truyền động điện, hệ thống điện tử nhúng) và phát triển thuật toán điều khiển vận động nhằm nâng cao độ ổn định, khả năng thích nghi địa hình cũng như hiệu quả năng lượng \cite{fan2024,biswal2021}.
+
+\subsection{Tổng quan về mô hình hệ thống phần cứng (Cơ khí - Điện - Điện tử)}
+
+\subsubsection{Mô hình kết cấu cơ khí và các dạng kiến trúc chân}
+
+Về kết cấu tổng thể, robot bốn chân được chia thành hai nhóm chính là robot thân cứng và robot thân linh hoạt có khớp cột sống \cite{fan2024}. Trong khi thân linh hoạt hỗ trợ tăng chiều dài sải bước và hấp thụ xung lực ở các dáng chạy tốc độ cao, kết cấu thân cứng được sử dụng phổ biến hơn nhờ độ cứng vững cao, thuận tiện bố trí các khối điện tử và đơn giản hóa bài toán mô hình hóa toán học.
+
+Đối với kết cấu chân, các nghiên cứu phân loại theo hai kiến trúc hình thái chính \cite{fan2024,biswal2021}:
+
+\begin{itemize}
+    \item \textbf{Kiến trúc chân dạng bò sát:} Khớp hông đưa đùi hướng ngang ra hai bên thân robot. Kiến trúc này có trọng tâm thấp, diện tích đa giác chân đế rộng giúp tăng độ ổn định tĩnh, nhưng chiều cao gầm thấp, hạn chế khả năng vượt vật cản và tiêu tốn mô-men lớn để giữ thăng bằng thân.
+    \item \textbf{Kiến trúc chân dạng động vật có vú:} Các khâu đùi và cẳng chân bố trí nằm trong mặt phẳng đứng dọc song song với thân robot. Mỗi chân thường có 3 bậc tự do (3-DOF) gồm khớp dạng - khép hông (HAA), khớp gập - duỗi hông (HFE) và khớp gập - duỗi gối (KFE), truyền động theo chuỗi động học nối tiếp hoặc kết hợp cơ cấu thanh truyền song song nhằm đưa khối lượng động cơ về gần khớp hông để giảm quán tính chân \cite{fan2024,bledt2018}.
+\end{itemize}
+
+Trong kiến trúc chân động vật có vú, tùy theo chiều gập của khớp gối/khuỷu của hai chân trước và hai chân sau, cấu hình chân được chia thành bốn dạng tiêu biểu \cite{fan2024,biswal2021}:
+
+\begin{itemize}
+    \item \textbf{Cấu hình all-elbow (tất cả khuỷu chân hướng về phía sau):} Cả bốn chân đều gập khớp về phía sau. Cấu hình này thuận lợi cho việc chống đỡ lực đẩy khi leo dốc hoặc kéo tải, nhưng làm giảm khả năng vươn chân về phía trước để vượt chướng ngại vật.
+    \item \textbf{Cấu hình all-knee (tất cả đầu gối hướng về phía trước):} Cả bốn chân đều có khớp gối gập về phía trước. Cấu hình này mang lại tính đối xứng hình học cao giữa chân trước và chân sau, cho phép sử dụng chung một mô hình động học, đồng thời giữ khoảng hở rộng ở vùng giữa thân để tránh va chạm giữa hai cặp chân khi sải bước dài.
+    \item \textbf{Cấu hình elbow-knee hay dạng chữ O:} Hai chân trước hướng gối về phía trước và hai chân sau hướng khuỷu về phía sau. Cấu hình này triệt tiêu nguy cơ va chạm giữa các chân ở giữa thân và mở rộng không gian thao tác, nhưng đòi hỏi giải thuật điều khiển bù lệch tâm phức tạp hơn.
+    \item \textbf{Cấu hình knee-elbow hay dạng chữ X:} Hai chân trước hướng khuỷu về phía sau và hai chân sau hướng gối về phía trước (tương tự động vật có vú trong tự nhiên như chó, mèo). Cấu hình này tối ưu phân bố phản lực mặt đất và giảm dao động dọc trục thân khi chạy, nhưng dễ xảy ra va chạm giữa chân trước và chân sau ở vùng trung tâm nếu sải bước lớn.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{các cấu hình chân.pdf}
+    \caption{Hình minh hoạ các cấu hình chân tiêu biểu: a) cấu hình all-elbow; b) cấu hình all-knee; c) cấu hình elbow-knee; d) cấu hình knee-elbow \cite{fan2024}}
+\end{figure}
+
+\subsubsection{Mô hình cơ cấu chấp hành và hệ thống năng lượng (Điện)}
+
+Cơ cấu chấp hành quyết định trực tiếp đến khả năng chịu tải, tốc độ đáp ứng và chiến lược điều khiển của robot bốn chân. Các mô hình truyền động phổ biến hiện nay bao gồm \cite{fan2024,bledt2018}:
+
+\begin{itemize}
+    \item \textbf{Truyền động thủy lực:} Có mật độ công suất rất lớn, chịu va đập tốt (tiêu biểu như Boston Dynamics BigDog, Spot đời đầu), nhưng kết cấu cồng kềnh, hiệu suất năng lượng thấp, tiếng ồn lớn và chi phí chế tạo cao.
+    \item \textbf{Truyền động điện chuẩn trực tiếp (Quasi-Direct Drive - QDD):} Sử dụng động cơ không chổi than (BLDC) mật độ mô-men cao kết hợp hộp giảm tốc hành tinh tỷ số truyền thấp (thường dưới 10:1) \cite{bledt2018}. Mô hình này cho phép cảm nhận lực tiếp xúc qua dòng điện pha mà không cần cảm biến lực ở bàn chân (như MIT Cheetah 3, Unitree A1), nhưng đòi hỏi bộ điều khiển dòng/mô-men tốc độ cao và chi phí phần cứng lớn.
+    \item \textbf{Cơ cấu chấp hành đàn hồi nối tiếp (Series Elastic Actuator - SEA):} Bổ sung phần tử đàn hồi giữa hộp giảm tốc và tải (như robot ANYmal) nhằm hấp thụ xung lực va chạm với mặt đất và đo mô-men thông qua độ biến dạng lò xo, song làm tăng độ phức tạp cơ khí và hạn chế băng thông điều khiển vị trí.
+    \item \textbf{Động cơ servo tích hợp (Integrated Smart Bus Servo):} Tích hợp động cơ điện một chiều/không chổi than, hộp giảm tốc tỷ số truyền cao, bộ mã hóa vị trí (encoder) và mạch vòng điều khiển PID nội bộ trong một vỏ bọc nhỏ gọn, giao tiếp qua bus nối tiếp \cite{st3215hs}. Mô hình này có chi phí hợp lý, dễ tích hợp và phù hợp với các nền tảng robot bốn chân cỡ nhỏ phục vụ nghiên cứu, giảng dạy.
+\end{itemize}
+
+Về hệ thống năng lượng, pin Lithium-Polymer (LiPo) được sử dụng rộng rãi nhờ mật độ năng lượng cao, dòng xả tức thời lớn và điện áp phù hợp trực tiếp với dải làm việc của các bộ điều khiển động cơ.
+
+\subsubsection{Mô hình kiến trúc điện tử, cảm biến và truyền thông}
+
+Hệ thống điện tử của robot bốn chân thường được tổ chức theo một trong hai kiến trúc chính \cite{fan2024,bledt2018}:
+
+\begin{itemize}
+    \item \textbf{Kiến trúc phân cấp (máy tính nhúng kết hợp vi điều khiển thời gian thực):} Máy tính nhúng (SBC) đảm nhiệm các tác vụ tính toán cấp cao như lập kế hoạch quỹ đạo, xử lý thị giác hoặc suy luận mạng nơ-ron, trong khi vi điều khiển thời gian thực (MCU) thực hiện vòng lặp điều khiển khớp và thu thập dữ liệu cảm biến ở tần số cao (từ 500 Hz đến 1 kHz).
+    \item \textbf{Kiến trúc tập trung trên vi điều khiển hiệu năng cao:} Sử dụng vi điều khiển lõi ARM Cortex-M tốc độ cao tích hợp bộ xử lý số thực (FPU) để thực hiện đồng thời việc sinh quỹ đạo, giải động học và phát lệnh điều khiển khớp, giúp giảm độ trễ hệ thống và tối ưu kích thước, công suất tiêu thụ cho robot cỡ nhỏ \cite{teensy}.
+\end{itemize}
+
+Để kết nối đồng thời 12 khớp chủ động, các chuẩn truyền thông công nghiệp và nhúng như CAN bus, EtherCAT hoặc UART bán song công tốc độ cao (1 Mbps) thường được áp dụng \cite{bledt2018,st3215hs}. Về hệ thống cảm biến, bên cạnh encoder đo góc khớp, các robot bốn chân hiện đại tích hợp thêm cảm biến quán tính (IMU) để ước lượng góc nghiêng thân (Roll, Pitch, Yaw) và cảm biến lực/công tắc tiếp xúc tại bàn chân nhằm phục vụ điều khiển phản hồi vòng kín.
+
+\subsection{Tổng quan về các phương pháp điều khiển vận động}
+
+Các phương pháp điều khiển vận động cho robot bốn chân hiện nay được phân thành ba hướng tiếp cận chính: điều khiển dựa trên mô hình (Model-based Control), điều khiển dựa trên cơ chế sinh học (Bio-inspired Control) và điều khiển dựa trên học máy (Learning-based Control) \cite{fan2024}.
+
+\subsubsection{Điều khiển dựa trên mô hình (Model-based Control)}
+
+Nhóm phương pháp này xây dựng thuật toán điều khiển dựa trên các phương trình toán học mô tả đặc tính hình học và vật lý của robot \cite{raibert1986,siciliano2010}:
+
+\begin{itemize}
+    \item \textbf{Điều khiển dựa trên mô hình động học (Kinematic-based Control):} Phương pháp này thiết lập quỹ đạo chuyển động mong muốn của bàn chân trong không gian Descartes, sau đó giải bài toán động học nghịch để tìm góc quay tương ứng của các khớp \cite{siciliano2010}. Sự phối hợp giữa bốn chân được quy định thông qua các tham số dáng đi như chu kỳ bước, độ lệch pha và hệ số pha chống. Ưu điểm của phương pháp là cấu trúc đơn giản, chi phí tính toán thấp và dễ triển khai trên hệ thống nhúng; tuy nhiên, do chưa xét đến lực, mô-men và quán tính, khả năng giữ cân bằng bị hạn chế khi di chuyển tốc độ cao hoặc trên địa hình gồ ghề.
+    \item \textbf{Điều khiển dựa trên mô hình động lực học (Dynamic-based Control):} Nhóm phương pháp này xét trực tiếp mối quan hệ giữa chuyển động của thân robot với lực phản hồi từ mặt đất và mô-men tại các khớp, thường sử dụng các mô hình đơn giản hóa như mô hình con lắc ngược tuyến tính (LIPM) hoặc mô hình vật thể cứng đơn giản (SRBD) \cite{raibert1986,bledt2018}. Các kỹ thuật tiêu biểu gồm điều khiển mô hình ảo (Virtual Model Control - VMC), điều khiển dự báo mô hình (Model Predictive Control - MPC) và điều khiển toàn thân (Whole-Body Control - WBC). Năm 2018, Di Carlo và các cộng sự \cite{carlo2018} đã triển khai thành công bộ điều khiển MPC lồi trên robot MIT Cheetah 3 để tối ưu hóa lực phản hồi mặt đất theo thời gian thực. Các phương pháp này đạt độ ổn định động cao nhưng đòi hỏi mô hình vật lý chính xác, hệ thống ước lượng trạng thái (IMU, encoder, lực tiếp xúc) và năng lực tính toán lớn.
+\end{itemize}
+
+\subsubsection{Điều khiển dựa trên cơ chế sinh học (Bio-inspired Control)}
+
+Điều khiển dựa trên cơ chế sinh học mô phỏng hoạt động của mạng nơ-ron tạo mẫu vận động trung tâm (Central Pattern Generator - CPG) trong tủy sống động vật có xương sống \cite{fan2024}. Phương pháp sử dụng hệ các bộ dao động phi tuyến liên kết (như dao động Hopf hoặc Matsuoka) để tự động sinh ra tín hiệu nhịp điệu tuần hoàn và đồng bộ pha giữa các chân mà không cần lập trình cứng chuỗi quỹ đạo rời rạc.
+
+Năm 2013, Spröwitz và các cộng sự \cite{sprowitz2013} đã đề xuất phương pháp ánh xạ trực tiếp tín hiệu pha từ mạng bộ dao động CPG sang quỹ đạo bàn chân khép kín dạng hàm lượng giác trong không gian Descartes trên robot Cheetah-cub, cho phép điều chỉnh độc lập chiều dài bước và độ cao nhấc chân. Năm 2017, Owaki và Ishiguro \cite{owaki2017} chứng minh khả năng chuyển đổi tự phát giữa các dáng đi Walk, Trot và Gallop thông qua mô hình CPG kết hợp phản hồi tải trọng cục bộ tại từng chân. Tiếp nối hướng nghiên cứu này, năm 2025, Suzuki và các cộng sự \cite{suzuki2025} phát triển mô hình quỹ đạo bàn chân dạng hàm lượng giác từng đoạn điều biến theo biến pha trên robot Unitree A1, chỉ ra rằng hình dạng quỹ đạo bàn chân (đặc biệt là biên độ nâng và hạ chân theo phương thẳng đứng) là yếu tố then chốt quyết định sự hình thành đa dạng các dáng đi. CPG có ưu điểm nổi bật trong việc tạo chuyển động mượt mà, liên tục và chuyển đổi dáng đi linh hoạt; tuy nhiên, việc hiệu chỉnh tham số các bộ dao động phi tuyến để bảo đảm ổn định trên nhiều điều kiện địa hình vẫn là một thách thức kỹ thuật.
+
+\subsubsection{Điều khiển dựa trên học máy (Learning-based Control)}
+
+Điều khiển dựa trên học máy, tiêu biểu là học tăng cường sâu (Deep Reinforcement Learning - Deep RL), xây dựng trực tiếp ánh xạ từ trạng thái cảm biến sang lệnh điều khiển khớp thông qua quá trình tương tác thử - sai với môi trường nhằm tối ưu hóa hàm phần thưởng \cite{fan2024}.
+
+Năm 2022, Rudin và các cộng sự \cite{rudin2022} đã ứng dụng kỹ thuật huấn luyện song song quy mô lớn trên môi trường mô phỏng vật lý (Isaac Gym), cho phép robot ANYmal học được chính sách di chuyển trên địa hình phức tạp chỉ trong vài phút và chuyển giao thành công sang robot thực tế (Sim-to-Real). Mặc dù sở hữu khả năng thích nghi vượt trội với địa hình biến dạng mà không cần mô hình giải tích chính xác, phương pháp học tăng cường đòi hỏi tài nguyên phần cứng huấn luyện lớn, thiết kế hàm phần thưởng phức tạp và tiềm ẩn rủi ro sai lệch giữa mô phỏng và thực tế (Sim-to-Real gap).
+
+\section{Phân tích và lựa chọn mô hình hệ thống cho đề tài}
+
+Trên cơ sở phân tích tổng quan các mô hình phần cứng và phương pháp điều khiển ở mục 1.2, kết hợp với mục tiêu nghiên cứu, giới hạn kinh phí và điều kiện thực nghiệm, đề tài lựa chọn cấu hình mô hình tổng thể như sau:
+
+\begin{itemize}
+    \item \textbf{Về mô hình cơ khí:} Lựa chọn kết cấu thân cứng kết hợp kiến trúc chân động vật có vú 3 bậc tự do nối tiếp (HAA-HFE-KFE) theo cấu hình all-elbow \cite{fan2024,biswal2021}. Cấu hình all-elbow bảo đảm tính đối xứng hình học giữa bốn chân, cho phép dùng chung một hệ phương trình động học thuận và nghịch, đồng thời tránh hiện tượng va chạm giữa chân trước và chân sau ở vùng trung tâm thân. Các chi tiết cơ khí được chế tạo bằng công nghệ in 3D FDM sử dụng vật liệu nhựa PETG \cite{petg} nhằm tối ưu khối lượng (tổng khối lượng robot đạt 1,3 kg), rút ngắn thời gian gia công và thuận tiện cho việc hiệu chỉnh, thay thế.
+    \item \textbf{Về mô hình điện (cơ cấu chấp hành và nguồn):} Lựa chọn 12 động cơ bus servo thông minh ST3215-HS \cite{st3215hs} tích hợp sẵn hộp giảm tốc, bộ mã hóa từ 12-bit (độ phân giải 4096 mức/vòng) và mạch điều khiển vị trí/tốc độ nội bộ. Với mô-men định mức 6 kgf·cm tại điện áp 12 V, động cơ đáp ứng tốt yêu cầu tải trọng tĩnh và giả tĩnh của robot (mô-men thiết kế lớn nhất đạt 4,68 kgf·cm sau khi nhân hệ số an toàn), đồng thời loại bỏ nhu cầu thiết kế mạch công suất và vòng điều khiển dòng rời. Nguồn cấp sử dụng pin LiPo 3S (11,1 V - 12,6 V, dung lượng 2200 mAh) phù hợp trực tiếp với dải điện áp hoạt động của động cơ.
+    \item \textbf{Về mô hình điện tử và truyền thông:} Lựa chọn kiến trúc điều khiển tập trung trên vi điều khiển Teensy 4.1 (lõi ARM Cortex-M7, xung nhịp 600 MHz, tích hợp FPU 32/64-bit) \cite{teensy}. Hiệu năng tính toán vượt trội của Teensy 4.1 đáp ứng tốt yêu cầu giải các phép tính lượng giác và động học nghịch cho 12 khớp trong chu kỳ cập nhật 20 ms (50 Hz). Giao tiếp giữa vi điều khiển và 12 động cơ được thực hiện thông qua mạch chuyển đổi UART bán song công Bus Servo Adapter ở tốc độ 1 Mbps kết hợp lệnh truyền quảng bá đồng bộ SYNC WRITE, giúp giảm thiểu độ trễ điều khiển giữa các khớp.
+    \item \textbf{Về phương pháp điều khiển:} Lựa chọn hướng tiếp cận điều khiển dựa trên mô hình động học (Model-based Kinematic Control) kết hợp với mô hình quỹ đạo bàn chân điều biến theo biến pha kế thừa từ công trình của Suzuki và cộng sự \cite{suzuki2025}, vận hành theo cơ chế vòng hở ở cấp tạo dáng đi. Giải pháp này không yêu cầu cảm biến lực tiếp xúc bàn chân hay bộ ước lượng trạng thái động lực học phức tạp, bảo đảm tính khả thi cao khi triển khai trên hệ thống nhúng và đáp ứng đầy đủ mục tiêu kiểm chứng các dáng đi cơ bản (Walk, Trot, Pace) cùng các chế độ di chuyển đa hướng trên địa hình bằng phẳng.
+\end{itemize}
+
+\section{Mục tiêu đề tài}
+
+Mục tiêu tổng quát của đề tài là Nghiên cứu, phát triển, thiết kế và thực thi hoàn chỉnh một hệ thống robot di động bốn chân có kết cấu thân cứng, cấu hình chân all-elbow 12 bậc tự do, đáp ứng khả năng thực hiện các dáng đi và hành vi vận động cơ bản trên địa hình bằng phẳng.
+
+Các mục tiêu cụ thể của đề tài bao gồm:
+
+\begin{itemize}
+    \item \textbf{Về hệ thống Cơ - Điện - Điện tử:} Thiết kế và chế tạo hoàn chỉnh nền tảng phần cứng robot bốn chân, bao gồm kết cấu cơ khí (gia công in 3D bằng vật liệu PETG), tích hợp cơ cấu chấp hành (12 động cơ bus servo thông minh ST3215-HS), hệ thống cấp nguồn (pin LiPo 3S) và kiến trúc điện tử điều khiển trung tâm (vi điều khiển Teensy 4.1 giao tiếp UART bán song công tốc độ cao).
+    \item \textbf{Về điều khiển chuyển động với các hành vi cơ bản:} Xây dựng mô hình động học thuận - nghịch, thuật toán sinh quỹ đạo bàn chân điều biến theo biến pha và quy luật phối hợp dáng đi (Walk, Trot, Pace), cho phép robot thực hiện các hành vi vận động cơ bản gồm di chuyển tiến, lùi, di chuyển ngang và chuyển hướng.
+    \item \textbf{Về mô phỏng và thực thi hệ thống hoàn chỉnh:} Xây dựng môi trường mô phỏng trên phần mềm MATLAB nhằm kiểm chứng mô hình toán học và quy luật chuyển động, đồng thời lập trình nhúng và tích hợp toàn bộ hệ thống phần cứng – phần mềm để vận hành, đánh giá thực nghiệm trên robot thực tế.
+\end{itemize}
+
+\section{Đối tượng nghiên cứu}
+
+\subsection{Đối tượng nghiên cứu}
+
+Đối tượng nghiên cứu của đề tài là robot bốn chân có kết cấu thân cứng, mỗi chân gồm ba khớp chủ động. Nội dung nghiên cứu tập trung vào mô hình toán học, phương pháp tạo quỹ đạo bàn chân, cơ chế phối hợp dáng đi và việc triển khai phương pháp điều khiển trên robot thực tế.
+
+\subsection{Phạm vi nghiên cứu}
+
+\begin{itemize}
+    \item \textbf{Về phương pháp điều khiển:} Đề tài giới hạn ở bài toán điều khiển chuyển động dựa trên mô hình động học (vận hành vòng hở ở cấp tạo dáng đi), chưa xét đến mô hình động lực học toàn thân và chưa tích hợp các cảm biến phản hồi trạng thái (như cảm biến quán tính IMU, cảm biến lực tiếp xúc bàn chân) hay các chức năng tự hành, định vị và tránh vật cản.
+    \item \textbf{Về điều kiện khảo sát:} Các kịch bản mô phỏng và thực nghiệm được thực hiện với các dáng đi và chuyển động cơ bản của robot trong điều kiện bề mặt địa hình bằng phẳng.
+\end{itemize}

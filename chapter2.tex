@@ -1,0 +1,677 @@
+\chapter{Cơ sở lý thuyết và mô hình toán học}
+
+Chương này xây dựng nền tảng toán học phục vụ bài toán điều khiển chuyển động cho robot bốn chân cấu hình all-elbow 12 bậc tự do. Nội dung chương tập trung thiết lập phương trình động học thuận và động học nghịch dựa trên quy ước Denavit-Hartenberg, trình bày cơ sở lý thuyết về các thông số đặc trưng và phân loại dáng đi, đồng thời phân tích mô hình quỹ đạo bàn chân điều biến theo biến pha làm cơ sở cho việc thiết kế thuật toán ở chương tiếp theo.   
+
+\section{Mô hình động học robot}
+
+\subsection{Phương pháp Denavit - Hartenberg}
+
+\begin{enumerate}
+  \renewcommand{\labelenumi}{\textbf{\alph{enumi})}}
+  \item \textbf{Lý do chọn phương pháp}
+
+    Để xây dựng mô hình động học cho chuỗi động học của chân robot trong không gian ba chiều, một số phương pháp phổ biến có thể được áp dụng gồm: phương pháp chiếu hình học trực tiếp, lý thuyết xoắn (Product of Exponentials - PoE), quy ước Denavit-Hartenberg hiệu chỉnh (Modified D-H) và quy ước Denavit-Hartenberg tiêu chuẩn (Standard D-H) \cite{siciliano2010}. Trong phạm vi đồ án, phương pháp Denavit-Hartenberg tiêu chuẩn được lựa chọn dựa trên các cơ sở kỹ thuật sau:
+
+    \begin{itemize}
+        \item \textbf{Tính chuẩn hóa và tối thiểu hóa tham số:} Thay vì sử dụng 6 thông số độc lập để mô tả vị trí và hướng giữa hai khâu liên tiếp trong không gian, phương pháp D-H chỉ cần 4 thông số hình học ($a_i, \alpha_i, d_i, \theta_i$), giúp đơn giản hóa việc thiết lập mô hình và giảm khối lượng tính toán.
+        \item \textbf{Phù hợp với cấu trúc chuỗi động học hở của chân robot:} Mỗi chân của robot bốn chân cấu hình all-elbow là một chuỗi động học nối tiếp gồm 3 khớp quay chủ động (HAA - HFE - KFE) xuất phát từ gốc tọa độ gắn tại vai hoặc hông. Quy ước D-H tiêu chuẩn cho phép gán hệ tọa độ tuần tự từ gốc thân ra đến bàn chân một cách thống nhất, đồng thời tận dụng tính đối xứng hình học để dùng chung một khung phương trình cho cả chân trái và chân phải (chỉ khác dấu góc xoắn $\alpha_1$).
+        \item \textbf{Thuận lợi cho việc tìm nghiệm động học nghịch giải tích:} Cấu trúc ma trận biến đổi thuần nhất $4 \times 4$ của phương pháp D-H cho phép tách biến khớp tường minh để thiết lập công thức nghiệm đóng (closed-form solution), tránh phải giải lặp số, từ đó bảo đảm tốc độ thực thi thời gian thực trên vi điều khiển nhúng Teensy 4.1.
+    \end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Denavit–Hartenberg kinematic parameters.pdf}
+    \caption{Hình biểu diễn các tham số D-H}
+\end{figure}
+
+
+  \item \textbf{Quy ước thiết lập hệ toạ độ}
+
+Xét khớp thứ $i$ nối khâu thứ $i-1$ với khâu thứ $i$, hệ tọa độ $\{O_i x_i y_i z_i\}$ gắn với khâu thứ $i$ được thiết lập theo quy ước D-H tiêu chuẩn như sau \cite{siciliano2010}:
+
+\begin{itemize}
+    \item Trục $z_i$ được chọn trùng với trục của khớp thứ $i+1$.
+    \item Gốc tọa độ $O_i$ được đặt tại giao điểm giữa trục $z_i$ và đường pháp tuyến chung của hai trục $z_{i-1}$ và $z_i$. Gọi $O_{i'}$ là giao điểm của đường pháp tuyến chung với trục $z_{i-1}$.
+    \item Trục $x_i$ nằm trên đường pháp tuyến chung của hai trục $z_{i-1}$ và $z_i$, có chiều dương hướng từ khớp thứ $i$ đến khớp thứ $i+1$.
+    \item Trục $y_i$ được xác định theo quy tắc bàn tay phải để hoàn thiện hệ tọa độ.
+\end{itemize}
+
+  Vị trí và hướng tương đối giữa hệ tọa độ $\{i\}$ và $\{i-1\}$ được xác định hoàn toàn thông qua bốn thông số:$a_i$
+  \begin{itemize}
+      \item $a_i$: khoảng cách giữa $O_{i'}$ và $O_i$ dọc theo trục $x_i$.
+      \item $d_i$: tọa độ của điểm $O_{i'}$ dọc theo trục $z_{i-1}$ trong hệ tọa độ thứ $i-1$.
+      \item $\alpha_i$: góc quay từ trục $z_{i-1}$ đến trục $z_i$ quanh trục $x_i$.
+      \item $\theta_i$: góc quay từ trục $x_{i-1}$ đến trục $x_i$ quanh trục $z_{i-1}$.
+  \end{itemize}
+  
+  \item \textbf{Ma trận biến đổi thuần nhất}
+  
+Phép biến đổi tọa độ từ hệ $\{i\}$ về hệ $\{i-1\}$ được thực hiện thông qua tổ hợp bốn phép biến đổi cơ bản liên tiếp: quay một góc $\theta_i$ quanh trục $z_{i-1}$, tịnh tiến một đoạn $d_i$ dọc theo trục $z_{i-1}$, tịnh tiến một đoạn $a_i$ dọc theo trục $x_i$ và quay một góc $\alpha_i$ quanh trục $x_i$ \cite{siciliano2010}:
+
+$$
+\boldsymbol{A}i^{i-1}(q_i)=
+\textrm{Rot}_{z,\theta_i} \textrm{Trans}_{z,d_i} \textrm{Trans}_{x,a_i} \textrm{Rot}_{x,\alpha_i}
+=
+\begin{bmatrix}
+c{\theta_i} & -s_{\theta_i}c_{\alpha_i} & s_{\theta_i}s_{\alpha_i} & a_ic_{\theta_i}\\
+s_{\theta_i} & c_{\theta_i}c_{\alpha_i} & -c_{\theta_i}s_{\alpha_i} & a_is_{\theta_i}\\
+0 & s_{\alpha_i} & c_{\alpha_i} & d_i\\
+0 & 0 & 0 & 1
+\end{bmatrix}
+$$
+
+Trong đó, $c\theta_i = \cos\theta_i$, $s\theta_i = \sin\theta_i$, $c\alpha_i = \cos\alpha_i$ và $s\alpha_i = \sin\alpha_i$.
+
+Đối với chuỗi động học gồm $n$ khớp nối tiếp, vị trí và hướng của hệ tọa độ khâu cuối (bàn chân) so với hệ tọa độ gốc (vai/hông) được xác định bằng tích các ma trận biến đổi thành phần:$$T_n^0(q) = A_1^0(\theta_1) A_2^1(\theta_2) \cdots A_n^{n-1}(\theta_n)$$
+\end{enumerate}
+
+\subsection{Thiết lập bảng thông số Denavit-Hartenberg}
+
+\begin{figure}[H]
+    \centering
+
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=0.8\textwidth]{chan-trai.pdf}
+        \caption{Chân trái}
+        \label{fig:chan-trai}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=0.9\textwidth]{chan-phai.pdf}
+        \caption{Chân phải}
+        \label{fig:chan-phai}
+    \end{minipage}
+
+\end{figure}
+
+Dựa trên quy ước Denavit-Hartenberg tiêu chuẩn đã trình bày ở mục trước, các hệ tọa độ được thiết lập tại từng khâu của chân robot như minh họa trong Hình \ref{fig:chan-trai} và Hình \ref{fig:chan-phai}. Mỗi chân được mô hình hóa dưới dạng chuỗi động học hở gồm ba khớp quay chủ động tính từ gốc tọa độ $\{O_0\}$ đặt tại khớp vai/hông đến điểm cuối $\{O_3\}$ đặt tại bàn chân.
+
+Trong mô hình động học của toàn bộ robot, thay vì thiết lập bốn bộ phương trình riêng biệt cho từng chân (chân trước trái LF, chân sau trái LH, chân trước phải RF và chân sau phải RH), đồ án chỉ phân chia thành hai mô hình đại diện là nhóm chân trái (áp dụng chung cho LF, LH) và nhóm chân phải (áp dụng chung cho RF, RH) dựa trên ba đặc điểm hình học sau:
+
+\begin{itemize}
+    \item \textbf{Tính đồng nhất về cấu hình và kích thước giữa chân trước và chân sau:} Robot được thiết kế theo cấu hình all-elbow với chiều dài các khâu ($a_2, a_3, d_2$) và chiều gập của các khớp trên cả bốn chân hoàn toàn giống nhau. Do đó, chuỗi động học cục bộ của chân trước và chân sau nằm trên cùng một phía thân robot có cấu trúc hình học đồng nhất.
+    \item \textbf{Quan hệ tịnh tiến thuần túy giữa vị trí gắn chân trước và chân sau:} Trong hệ tọa độ gắn với thân robot, gốc tọa độ $\{O_0\}$ của chân trước và chân sau trên cùng một phía chỉ khác nhau một khoảng dịch chuyển cố định dọc theo chiều dài thân ($\pm L/2$ theo phương dọc), không có sự sai khác về hướng của các trục tọa độ gốc. Vì vậy, khi tính toán tọa độ bàn chân trong hệ quy chiếu cục bộ của từng khớp vai/hông, hai chân cùng phía sử dụng chung một bộ thông số D-H.
+    \item \textbf{Tính đối xứng gương giữa hai phía trái và phải của thân robot:} Hai chân bên trái (LF, LH) có độ lệch khâu vai $d_2$ hướng sang bên trái thân, trong khi hai chân bên phải (RF, RH) có độ lệch khâu vai $d_2$ hướng đối xứng sang bên phải thân qua mặt phẳng dọc giữa. Khi gán hệ tọa độ theo quy ước D-H tiêu chuẩn, sự đối xứng gương này làm đảo chiều tương đối giữa trục khớp dạng - khép ($z_0$) và trục khớp hông ($z_1$), dẫn đến sự khác biệt duy nhất về dấu của góc xoắn khâu đầu tiên ($\alpha_1 = -\pi/2$ đối với chân trái và $\alpha_1 = \pi/2$ đối với chân phải).
+\end{itemize}
+
+Việc gộp mô hình thành hai nhóm chân trái - chân phải vừa phản ánh chính xác sự khác biệt về hướng trục tọa độ do tính đối xứng gương, vừa loại bỏ sự trùng lặp phương trình cho các chân cùng phía, giúp tối giản khối lượng tính toán khi lập trình trên vi điều khiển.
+
+\subsection{Động học thuận}
+
+\subsection{Chân trái}
+
+\begin{table}[H]
+    \centering
+    \caption{Bảng thông số Denavit-Hartenberg cho chân trái}
+    \begin{tabularx}{\textwidth}{YYYYY}
+        \hline
+        Khâu & $a_i$ & $\alpha_i$ & $d_i$ & $\vartheta_i$ \\ \hline
+        1 & 0 & $-\pi/2$ & 0 & $\vartheta_1$ \\
+        2 & $a_2$ & 0 & $d_2$ & $\vartheta_2$ \\
+        3 & $a_3$ & 0 & 0  & $\vartheta_3$ \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Ma trận biến đổi thuần nhất cho từng khớp:
+\[
+\boldsymbol{A}_1^0(\vartheta_1)=
+\begin{bmatrix}
+    \cos{\vartheta_1} & 0  & -\sin{\vartheta_1} & 0 \\
+    \sin{\vartheta_1} & 0  & \cos{\vartheta_1}  & 0 \\
+    0                 & -1 & 0                  & 0 \\
+    0                 & 0  & 0                  & 1 \\
+\end{bmatrix}
+\]
+
+\[
+\boldsymbol{A}_2^1(\vartheta_2)=
+\begin{bmatrix}
+    \cos{\vartheta_2} & -\sin{\vartheta_2} & 0 & a_2\cos{\vartheta_2} \\
+    \sin{\vartheta_2} & \cos{\vartheta_2}  & 0 & a_2\sin{\vartheta_2} \\
+    0                 & 0                  & 1 & d_2 \\
+    0                 & 0                  & 0 & 1 \\
+\end{bmatrix}
+\]
+
+\[
+\boldsymbol{A}_3^2(\vartheta_3)=
+\begin{bmatrix}
+    \cos{\vartheta_3} & -\sin{\vartheta_3} & 0 & a_3\cos{\vartheta_3} \\
+    \sin{\vartheta_3} & \cos{\vartheta_3}  & 0 & a_3\sin{\vartheta_3} \\
+    0                 & 0                  & 1 & 0 \\
+    0                 & 0                  & 0 & 1 \\
+\end{bmatrix}
+\]
+
+Đặt $c_i = \cos{\vartheta_i}$, $s_i = \sin{\vartheta_i}$, $c_{ij} = \cos{(\vartheta_i + \vartheta_j)}$, $s_{ij} = \sin{(\vartheta_i + \vartheta_j)}$, với $i$, $j \in \{1,2,3\}$. Ta có ma trận chuyển đổi động học thuận toàn cục:
+\[
+\boldsymbol{T}_3^0(\boldsymbol{q})=\boldsymbol{A}_1^0\boldsymbol{A}_2^1\boldsymbol{A}_3^2=
+\begin{bmatrix}
+    c_1c_{23} & -c_1s_{23} & -s_1 & c_1(a_2c_2+a_3c_{23})-d_2s_1 \\
+    s_1c_{23} & -s_1s_{23} & c_1  & s_1(a_2c_2+a_3c_{23})+d_2c_1 \\
+    -s_{23}   & -c_{23}    & 0    & -(a_2s_2+a_3s_{23}) \\
+    0         & 0          & 0    & 1 \\
+\end{bmatrix}
+\]
+
+\subsection{Chân phải}
+
+\begin{table}[H]
+    \centering
+    \caption{Bảng thông số Denavit-Hartenberg cho chân phải}
+    \begin{tabularx}{\textwidth}{YYYYY}
+        \hline
+        Khâu & $a_i$ & $\alpha_i$ & $d_i$ & $\vartheta_i$ \\ \hline
+        1 & 0 & $\pi/2$ & 0 & $\vartheta_1$ \\
+        2 & $a_2$ & 0 & $d_2$ & $\vartheta_2$ \\
+        3 & $a_3$ & 0 & 0  & $\vartheta_3$ \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Ma trận biến đổi thuần nhất cho từng khớp:
+\[
+\boldsymbol{A}_1^0(\vartheta_1)=
+\begin{bmatrix}
+    \cos{\vartheta_1} & 0  & \sin{\vartheta_1}  & 0 \\
+    \sin{\vartheta_1} & 0  & -\cos{\vartheta_1} & 0 \\
+    0                 & 1  & 0                  & 0 \\
+    0                 & 0  & 0                  & 1 \\
+\end{bmatrix}
+\]
+
+\[
+\boldsymbol{A}_2^1(\vartheta_2)=
+\begin{bmatrix}
+    \cos{\vartheta_2} & -\sin{\vartheta_2} & 0 & a_2\cos{\vartheta_2} \\
+    \sin{\vartheta_2} & \cos{\vartheta_2}  & 0 & a_2\sin{\vartheta_2} \\
+    0                 & 0                  & 1 & d_2 \\
+    0                 & 0                  & 0 & 1 \\
+\end{bmatrix}
+\]
+
+\[
+\boldsymbol{A}_3^2(\vartheta_3)=
+\begin{bmatrix}
+    \cos{\vartheta_3} & -\sin{\vartheta_3} & 0 & a_3\cos{\vartheta_3} \\
+    \sin{\vartheta_3} & \cos{\vartheta_3}  & 0 & a_3\sin{\vartheta_3} \\
+    0                 & 0                  & 1 & 0 \\
+    0                 & 0                  & 0 & 1 \\
+\end{bmatrix}
+\]
+
+Đặt $c_i = \cos{\vartheta_i}$, $s_i = \sin{\vartheta_i}$, $c_{ij} = \cos{(\vartheta_i + \vartheta_j)}$, $s_{ij} = \sin{(\vartheta_i + \vartheta_j)}$, với $i$, $j \in \{1,2,3\}$. Ta có ma trận chuyển đổi động học thuận toàn cục:
+\[
+\boldsymbol{T}_3^0(\boldsymbol{q})=\boldsymbol{A}_1^0\boldsymbol{A}_2^1\boldsymbol{A}_3^2=
+\begin{bmatrix}
+    c_1c_{23} & -c_1s_{23} & s_1  & c_1(a_2c_2+a_3c_{23})+d_2s_1 \\
+    s_1c_{23} & -s_1s_{23} & -c_1 & s_1(a_2c_2+a_3c_{23})-d_2c_1 \\
+    s_{23}    & c_{23}     & 0    & a_2s_2+a_3s_{23} \\
+    0         & 0          & 0    & 1 \\
+\end{bmatrix}
+\]
+
+\subsection{Động học nghịch}
+
+\subsection{Chân trái}
+
+Ma trận nghịch đảo biến đổi đồng nhất là:
+\[
+\boldsymbol{T}^3_0 = (\boldsymbol{T}^0_3)^{-1} = \boldsymbol{A}^3_2 \boldsymbol{A}^2_1 \boldsymbol{A}^1_0 =
+\begin{bmatrix}
+    c_1c_{23}  & s_1c_{23}  & -s_{23} & -a_2c_3-a_3 \\
+    -c_1s_{23} & -s_1s_{23} & -c_{23} & a_2s_3 \\
+    -s_1       & c_1        & 0       & -d_2 \\
+    0          & 0          & 0       & 1
+\end{bmatrix}
+\]
+
+\subsection{Chân phải}
+Ma trận nghịch đảo biến đổi đồng nhất là:
+\[
+\boldsymbol{T}^3_0 = (\boldsymbol{T}^0_3)^{-1} = \boldsymbol{A}^3_2 \boldsymbol{A}^2_1 \boldsymbol{A}^1_0 =
+\begin{bmatrix}
+    c_1c_{23}  & s_1c_{23}  & s_{23} & -a_2c_3-a_3 \\
+    -c_1s_{23} & -s_1s_{23} & c_{23} & a_2s_3 \\
+    s_1        & -c_1       & 0      & -d_2 \\
+    0          & 0          & 0      & 1
+\end{bmatrix}
+\]
+
+\subsection{Không gian làm việc của chân robot}
+
+Không gian làm việc của chân robot là tập hợp các vị trí mà bàn chân có thể đạt được khi các biến khớp thay đổi trong phạm vi cho phép. Không gian làm việc phụ thuộc vào kích thước hình học của các khâu, cấu hình động học và giới hạn chuyển động của từng khớp.
+
+Gọi \(\boldsymbol{p}(\boldsymbol{q})\) là vector vị trí bàn chân được xác định từ phương trình động học thuận. Không gian làm việc được biểu diễn dưới dạng:
+\[
+\mathcal{W}=
+\left\{
+\boldsymbol{p}(\boldsymbol{q})\in\mathbb{R}^{3}
+\mid
+q_j^{\min}\leq q_j\leq q_j^{\max},
+\ j=1,2,3
+\right\}
+\]
+
+\subsubsection{Giới hạn không gian làm việc về mặt hình học}
+
+Từ phương trình động học thuận trong hệ tọa độ gốc D–H của chân robot, bình phương khoảng cách từ gốc tọa độ đến bàn chân được xác định bởi:
+\[
+x^2+y^2+z^2=
+d_2^2+a_2^2+a_3^2+2a_2a_3\cos q_3
+\]
+
+Do đó:
+\[
+\cos q_3=
+\frac{x^2+y^2+z^2-d_2^2-a_2^2-a_3^2}
+{2a_2a_3}
+\]
+
+Để tồn tại nghiệm động học nghịch, điều kiện sau phải được thỏa mãn:
+\[
+-1\leq\cos q_3\leq1
+\]
+
+Từ đó, thu được:
+\[
+\boxed{
+(a_2-a_3)^2+d_2^2
+\leq x^2+y^2+z^2
+\leq(a_2+a_3)^2+d_2^2
+}
+\]
+
+Ngoài ra, do độ lệch giữa các trục khớp là \(d_2\), vị trí bàn chân còn phải thỏa mãn:
+
+\[
+x^2+y^2\geq d_2^2
+\]
+
+Các điều kiện trên xác định miền làm việc lý thuyết về mặt hình học khi chưa xét giới hạn góc khớp và va chạm cơ khí.
+
+\subsubsection{Xác định giới hạn chuyển động của các khớp}
+
+au khi hoàn thành quá trình lắp ráp robot, giới hạn chuyển động của từng khớp được xác định bằng phương pháp thực nghiệm. Động cơ được điều chỉnh lần lượt theo hai chiều quay để xác định các vị trí giới hạn phù hợp với kết cấu cơ khí, tránh hiện tượng va chạm giữa các chi tiết.
+
+Giá trị vị trí nhỏ nhất, vị trí lớn nhất và vị trí tại tư thế đứng của từng động cơ được ghi nhận và sử dụng làm thông số giới hạn trong chương trình điều khiển.
+
+\begin{table}[htbp]
+    \centering
+
+    % Khai báo bảng 5 cột: Cột 1 căn trái (l), Cột 2-5 căn giữa (c)
+    \begin{tabular}{lcccc} 
+        \toprule
+        \textbf{Chân} & \textbf{ID động cơ} & \textbf{Vị trí nhỏ nhất} & \textbf{Vị trí lớn nhất} & \textbf{Vị trí đứng} \\
+        \midrule
+        % Nhóm LF
+        \multirow{3}{*}{LF} & 1 & 1800 & 2300 & 2048 \\
+                            & 2 & 1300 & 2800 & 1400 \\
+                            & 3 & 1000 & 2000 & 1450 \\
+        \midrule % (Tùy chọn) Bạn có thể thêm \midrule ở đây nếu muốn kẻ đường phân cách giữa các nhóm chân, nhưng trong ảnh gốc không có nên tôi bỏ qua.
+        
+        % Nhóm RF
+        \multirow{3}{*}{RF} & 4 & 1800 & 2300 & 2048 \\
+                            & 5 & 1300 & 2800 & 2700 \\
+                            & 6 & 2100 & 3100 & 2650 \\
+        
+        \midrule
+
+        % Nhóm LH
+        \multirow{3}{*}{LH} & 7 & 1800 & 2300 & 2048 \\
+                            & 8 & 1300 & 2800 & 1400 \\
+                            & 9 & 1000 & 2000 & 1450 \\
+        
+        \midrule
+
+        % Nhóm RH
+        \multirow{3}{*}{RH} & 10 & 1800 & 2300 & 2048 \\
+                            & 11 & 1300 & 2800 & 2700 \\
+                            & 12 & 2100 & 3100 & 2650 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Do động cơ ST3215-HS có độ phân giải 4096 mức trên một vòng quay, độ dịch chuyển góc tương đối so với tư thế đứng được xác định bởi:
+\[
+\Delta q_{i,j}
+=
+k_{i,j}\frac{2\pi}{4096}
+\left(P_{i,j}-P_{i,j}^{\mathrm{stand}}\right)
+\]
+
+Trong đó, \(k_{i,j}\) là hệ số hiệu chỉnh chiều quay của động cơ.
+
+\subsubsection{Xác định không gian làm việc thực tế}
+
+Trên cơ sở các giới hạn góc khớp xác định bằng thực nghiệm, không gian làm việc của chân robot được khảo sát thông qua phương trình động học thuận:
+\[
+\mathcal{W}=
+\left\{
+\boldsymbol{p}(\boldsymbol{q})
+\mid
+q_j^{\min}\leq q_j\leq q_j^{\max},
+\ j=1,2,3
+\right\}
+\]
+
+Miền làm việc thu được là cơ sở để lựa chọn các tham số quỹ đạo bàn chân, hạn chế việc đặt các vị trí mong muốn vượt quá khả năng chuyển động của kết cấu cơ khí.
+
+
+
+
+
+
+
+
+
+\section{Cơ sở lý thuyết về dáng đi}
+
+\subsection{Chu kỳ dáng đi}
+
+Chuyển động của robot bốn chân được hình thành thông qua sự phối hợp tuần hoàn giữa các chân. Chu kỳ dáng đi được định nghĩa là khoảng thời gian giữa hai lần tiếp đất liên tiếp của cùng một chân.
+
+Trong mỗi chu kỳ, chuyển động của chân được chia thành hai pha cơ bản:
+
+\begin{itemize}
+    \item Pha chống (Stance phase): Bàn chân tiếp xúc với mặt đất, thực hiện chức năng nâng đỡ và tạo lực thúc đẩy cho thân robot.
+    \item Pha vung (Swing phase): Bàn chân rời khỏi mặt đất và di chuyển đến vị trí tiếp đất tiếp theo.
+\end{itemize}
+
+Chu kỳ dáng đi được xác định bởi:
+
+\[
+T = t_{\mathrm{stance}} + t_{\mathrm{swing}}
+\]
+
+Trong đó:
+\begin{itemize}
+    \item $T$: Chu kỳ dáng đi (s).
+    \item $t_{\mathrm{stance}}$: Thời gian thực hiện pha chống (s).
+    \item $t_{\mathrm{swing}}$: Thời gian thực hiện pha vung (s).
+\end{itemize}
+
+Đối với robot bốn chân, mỗi chân thực hiện một chu kỳ chuyển động riêng. Mối quan hệ về thời gian giữa các chu kỳ này quyết định đặc điểm của dáng đi.
+
+\subsection{Các thông số đặc trưng của dáng đi}
+
+\begin{enumerate}
+    \item Hệ số pha chống (Duty factor) \\
+    Hệ số pha chống là đại lượng không thứ nguyên, biểu thị tỷ lệ thời gian bàn chân tiếp xúc với mặt đất trong một chu kỳ dáng đi:
+    \[
+    \beta = \dfrac{t_{\mathrm{stance}}}{T}
+    \]
+
+    Từ đó, thời gian thực hiện pha chống và pha vung được xác định như sau:
+
+    \[
+    t_{\mathrm{stance}} = \beta T
+    \]
+
+    \[
+    t_{\mathrm{swing}} = (1 - \beta) T
+    \]
+
+    Hệ số pha chống ảnh hưởng đến thời gian nâng đỡ thân robot và sự chồng lấp giữa các pha chống của các chân. Khi hệ số pha chống tăng, thời gian tiếp xúc với mặt đất của mỗi chân tăng, tạo điều kiện thuận lợi cho việc duy trì ổn định ở tốc độ thấp.
+    
+    \item Pha tương đối (Relative phase) \\
+    Pha tương đối là đại lượng mô tả mối quan hệ về thời gian giữa các chân trong một chu kỳ dáng đi.
+    Quy ước ký hiệu các chân của robot như sau:
+    \begin{table}[H]
+    \centering
+    \caption{Bảng biến pha các dáng đi của robot}
+    \begin{tabularx}{\textwidth}{YY}
+        \hline 
+        Ký hiệu & Vị trí \\ \hline
+        LF (Left Fore) & Chân trước trái \\ \hline
+        RF (Right Fore) & Chân trước phải \\ \hline
+        LH (Left Hind) & Chân sau trái \\ \hline
+        RH (Right Hind) & Chân sau phải \\ \hline
+    \end{tabularx}
+    \end{table}
+
+    Chọn chân trước trái (LF) làm chân tham chiếu, pha tương đối của chân thứ $i$ được xác định bởi:
+
+    \[
+    \phi_i = \left(\dfrac{t_i - t_{LF}}{T}\right) \mathrm{mod} \, 1
+    \]
+
+    Trong đó:
+    \begin{itemize}
+        \item $t_i$: Thời điểm tiếp đất của chân thứ $i$.
+        \item $t_{LF}$: Thời điểm tiếp đất của chân tham chiếu.
+        \item $\phi_i$: Pha tương đối của chân thứ $i$, với $\phi_i \in [0, 1)$.
+    \end{itemize}
+
+    Pha tương đối bằng 0 biểu thị hai chân có cùng thời điểm tiếp đất, trong khi pha tương đối bằng 0,5 biểu thị sự lệch nhau nửa chu kỳ chuyển động.
+
+    Dáng đi của robot có thể được đặc trưng qua quan hệ pha thông qua vector:
+
+    
+
+    \item Chiều dài và tần số sải bước \\
+    Chiều dài sải bước là quãng đường thân robot di chuyển được trong một chu kỳ dáng đi, ký hiệu là $\lambda$.
+    
+    Tần số sải bước là số chu kỳ dáng đi thực hiện trong một đơn vị thời gian, được xác định bởi:
+
+    \[
+    f = \dfrac{1}{T}
+    \]
+
+    Vận tốc di chuyển trung bình theo phương tiến của robot được xác định bởi:
+
+    \[
+    v = \lambda f = \dfrac{\lambda}{T}
+    \]
+
+    Như vậy, vận tốc di chuyển có thể được điều chỉnh thông qua sự thay đổi chiều dài sải bước hoặc tần số thực hiện chu kỳ dáng đi.
+    
+\end{enumerate}
+
+\subsection{Phân loại dáng đi}
+
+Dựa trên mối quan hệ pha giữa các chân, dáng đi của robot bốn chân có thể được phân thành hai nhóm chính:
+
+\begin{itemize}
+    \item \textbf{Dáng đi đối xứng:} Các chân trái và phải tương ứng lệch nhau nửa chu kỳ chuyển động.
+    \item \textbf{Dáng đi bất đối xứng:} Quan hệ pha giữa các chân không thỏa mãn điều kiện đối xứng trên.
+\end{itemize}
+
+Các dáng đi tiêu biểu của robot bốn chân được trình bày trong bảng sau:
+
+\begin{table}[htbp]
+    \centering
+    
+    \begin{tabular}{@{}l c c c c r@{}} 
+        \toprule
+        \textbf{Dáng đi} & \textbf{LF} & \textbf{RF} & \textbf{LH} & \textbf{RH} & \textbf{Hệ số \(\beta\) điển hình} \\
+        \midrule
+        
+        Walk   & 0 & 0,5 & 0,75 & 0,25 & 0,6--0,8 \\
+        Trot   & 0 & 0,5 & 0,5  & 0    & \(\approx\) 0,5 hoặc nhỏ hơn \\
+        Pace   & 0 & 0,5 & 0    & 0,5  & \(\approx\) 0,5 hoặc nhỏ hơn \\
+        Bound  & 0 & 0   & 0,5  & 0,5  & Nhỏ hơn 0,5 \\
+        Gallop & 0 & \(\approx\) 0,1 & \(\approx\) 0,5 & \(\approx\) 0,6 & 0,3--0,4 \\
+        
+        \bottomrule
+    \end{tabular}
+
+    \caption{Các dáng đi tiêu biểu với các giá trị biến pha và hệ số chịu tải tương ứng}
+    
+    \vspace{0.2cm}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Walk:} Các chân lần lượt thực hiện chuyển động với độ lệch pha bằng một phần tư chu kỳ theo bộ thông số trong bảng. Dáng đi này có thời gian nâng đỡ thân tương đối lớn, phù hợp với chuyển động ở tốc độ thấp.
+    \item \textbf{Trot:} Hai cặp chân đối diện theo đường chéo (LF-RH và RF-LH) chuyển động đồng thời, trong khi hai cặp chân lệch nhau nửa chu kỳ.
+    \item \textbf{Pace:} Hai chân cùng phía thân robot chuyển động đồng thời, hai cặp chân trái và phải lệch nhau nửa chu kỳ.
+    \item \textbf{Bound:} Hai chân trước chuyển động đồng thời và lệch pha nửa chu kỳ so với hai chân sau.
+    \item \textbf{Gallop:} Các chân thực hiện chuyển động với quan hệ pha bất đối xứng, có thể xuất hiện khoảng thời gian cả bốn chân không tiếp xúc với mặt đất.
+\end{itemize}
+
+\section{Mô hình quỹ đạo chuyển động}
+
+\subsection{Nguyên lý tạo quỹ đạo dựa trên biến pha}
+
+Trong quá trình vận động của robot bốn chân, quỹ đạo bàn chân đóng vai trò quan trọng trong việc hình thành dáng đi và ảnh hưởng trực tiếp đến khả năng di chuyển của robot. Việc xác định quỹ đạo trong không gian Descartes cho phép mô tả chuyển động của bàn chân một cách trực quan, đồng thời tạo cơ sở xác định các biến khớp tương ứng thông qua mô hình động học nghịch.
+
+Trong phạm vi đề tài, mô hình quỹ đạo bàn chân được kế thừa từ nghiên cứu của Suzuki và cộng sự (2025) \cite{suzuki2025}. Mô hình này sử dụng các hàm lượng giác để biểu diễn vị trí mong muốn của bàn chân theo biến pha của từng chân. Bằng cách thay đổi các tham số của hàm quỹ đạo, có thể điều chỉnh hình dạng, kích thước và vị trí của quỹ đạo chuyển động.
+
+Xét chân thứ $i$ của robot, biến pha tức thời được ký hiệu là $\varphi_i (t)$, với:
+\[
+\varphi_i (t) \in [0, 2\pi)
+\]
+
+Vị trí mong muốn của bàn chân trong mặt phẳng dọc được biểu diễn dưới dạng:
+
+\[
+\boldsymbol{p}_i^d(\varphi_i)=
+\begin{bmatrix}
+\bar{x}_i(\varphi_i)\\
+\bar{z}_i(\varphi_i)
+\end{bmatrix}
+\]
+
+Trong đó, $\bar{x}_i$ và $\bar{z}_i$ lần lượt là tọa độ mong muốn của bàn chân theo phương dọc và phương thẳng đứng, tương đối so với khớp vai hoặc khớp hông. Khi biến pha hoàn thành một chu kỳ $2\pi$, bàn chân thực hiện một chu kỳ quỹ đạo hoàn chỉnh.
+
+\subsection{Phương trình quỹ đạo bàn chân}
+
+Theo mô hình được đề xuất bởi Suzuki và cộng sự, tọa độ mong muốn của bàn chân được xác định thông qua các hàm lượng giác từng đoạn như sau:
+
+\[
+\bar{x}_i=
+\begin{cases}
+x_{\mathrm{off}}-x_{\mathrm{fore}}\cos\varphi_i,
+& \dfrac{\pi}{2}<\varphi_i\leq\dfrac{3\pi}{2}\\[6pt]
+x_{\mathrm{off}}-x_{\mathrm{hind}}\cos\varphi_i,
+&-\dfrac{\pi}{2}<\varphi_i\leq\dfrac{\pi}{2}
+\end{cases}
+\]
+
+\[
+\bar{z}_i=
+\begin{cases}
+z_{\mathrm{off}}+z_{\mathrm{top}}\sin\varphi_i,
+&0<\varphi_i\leq\pi\\[6pt]
+z_{\mathrm{off}}+z_{\mathrm{btm}}\sin\varphi_i,
+&\pi<\varphi_i\leq2\pi
+\end{cases}
+\]
+
+Các miền xác định của biến pha được xét theo tính tuần hoàn $2\pi$.
+
+Trong đó:
+\begin{itemize}
+    \item $x_{\mathrm{off}}$ là độ lệch vị trí quỹ đạo theo phương dọc.
+    \item $z_{\mathrm{off}}$ là độ lệch vị trí quỹ đạo theo phương thẳng đứng.
+    \item $x_{\mathrm{fore}}$ là tham số biên độ quỹ đạo về phía trước.
+    \item $x_{\mathrm{hind}}$ là tham số biên độ quỹ đạo về phía sau.
+    \item $z_{\mathrm{top}}$ là tham số biên độ quỹ đạo trong pha vung.
+    \item $z_{\mathrm{btm}}$ là tham số biên độ quỹ đạo trong pha chống.
+    \item $\varphi_i$ là biến pha tức thời của chân thứ $i$.
+\end{itemize}
+
+Theo quy ước của mô hình, một chu kỳ quỹ đạo được chia thành hai miền pha danh định:
+
+\begin{itemize}
+    \item Pha vung: $\varphi_i\in(0,\pi]$.
+    \item Pha chống: $\varphi_i\in(\pi,2\pi]$.
+\end{itemize}
+
+Trong pha vung, bàn chân được đưa từ vị trí phía sau đến vị trí phía trước robot. Trong pha chống, bàn chân chuyển động theo chiều ngược lại trong hệ tọa độ gắn với robot, tạo điều kiện cho thân robot tiến về phía trước khi bàn chân tiếp xúc với mặt đất.
+
+\subsection{Ảnh hưởng của các tham số quỹ đạo}
+\subsubsection{Tham số vị trí quỹ đạo}
+Hai tham số $x_{\mathrm{off}}$ và $z_{\mathrm{off}}$ xác định vị trí của quỹ đạo trong không gian làm việc của chân.
+Việc thay đổi các tham số này làm dịch chuyển toàn bộ quỹ đạo theo phương tương ứng mà không làm thay đổi hình dạng của quỹ đạo. Đặc biệt, tham số $z_{\mathrm{off}}$ ảnh hưởng đến khoảng cách danh định giữa thân robot và bàn chân theo phương thẳng đứng.
+
+\subsubsection{Tham số chiều rộng quỹ đạo}
+Hai tham số $x_{\mathrm{fore}}$ và $x_{\mathrm{hind}}$ xác định kích thước và tính đối xứng của quỹ đạo theo phương dọc.
+
+Khi cả hai tham số không âm, tọa độ biên của quỹ đạo được xác định bởi:
+\[
+x_{\max}=x_{\mathrm{off}}+x_{\mathrm{fore}}
+\]
+
+\[
+x_{\min}=x_{\mathrm{off}}-x_{\mathrm{hind}}
+\]
+
+Do đó, chiều rộng quỹ đạo theo phương dọc là:
+\[
+L_x=x_{\max}-x_{\min} = x_{\mathrm{fore}} + x_{\mathrm{hind}}
+\]
+
+Khi $x_{\mathrm{fore}}=x_{\mathrm{hind}}$, quỹ đạo có tính đối xứng theo phương dọc qua đường $x=x_{\mathrm{off}}$.
+
+Việc tăng chiều rộng quỹ đạo có thể làm tăng quãng đường di chuyển của robot trong mỗi chu kỳ. Tuy nhiên, chiều rộng quỹ đạo cần được giới hạn phù hợp với không gian làm việc và giới hạn góc quay của các khớp.
+
+\subsubsection{Tham số chiều cao quỹ đạo}
+Hai tham số $z_{\mathrm{top}}$ và $z_{\mathrm{btm}}$ xác định hình dạng của quỹ đạo theo phương thẳng đứng. Tại trung điểm pha vung:
+\[
+\bar{z}_i\left(\frac{\pi}{2}\right)
+=z_{\mathrm{off}}+z_{\mathrm{top}}
+\]
+
+Tại trung điểm pha chống:
+\[
+\bar{z}_i\left(\frac{3\pi}{2}\right)
+=z_{\mathrm{off}}-z_{\mathrm{btm}}
+\]
+
+Từ đó, độ chênh lệch theo phương thẳng đứng giữa hai điểm này được xác định bởi:
+\[
+\boldsymbol{H} = z_{\mathrm{top}} + z_{\mathrm{btm}}
+\]
+
+Tùy thuộc vào giá trị của các tham số, quỹ đạo bàn chân có thể nhận các dạng hình học khác nhau:
+
+\begin{itemize}
+    \item $z_{\mathrm{btm}}=0$: Nhánh quỹ đạo pha chống là đoạn thẳng nằm ngang.
+    \item \(z_{\mathrm{btm}}>0\): Nhánh quỹ đạo pha chống cong xuống dưới đường \(z=z_{\mathrm{off}}\).
+    \item \(z_{\mathrm{btm}}<0\): Nhánh quỹ đạo pha chống cong lên trên đường \(z=z_{\mathrm{off}}\).
+\end{itemize}
+
+Kết quả nghiên cứu của Suzuki và cộng sự cho thấy các tham số chiều cao quỹ đạo có ảnh hưởng đáng kể đến sự hình thành dáng đi, trong khi các tham số chiều rộng có ảnh hưởng chủ yếu đến hiệu suất vận động trong điều kiện khảo sát của nghiên cứu.
+
+\subsection{Đặc tính động học của quỹ đạo}
+
+\subsubsection{Tính tuần hoàn}
+Do được xây dựng từ các hàm lượng giác tuần hoàn, mô hình quỹ đạo thỏa mãn:
+\[
+\boldsymbol{p}_i^d(\varphi_i+2k\pi)
+=
+\boldsymbol{p}_i^d(\varphi_i),
+\quad k\in\mathbb{Z}
+\]
+Tính chất này cho phép tạo chuyển động lặp lại của bàn chân mà không cần xác định lại phương trình quỹ đạo sau mỗi chu kỳ.
+
+\subsubsection{Tính liên tục}
+Các hàm tọa độ được xác định từng đoạn theo biến pha. Tại các điểm chuyển tiếp giữa những miền xác định, giá trị tọa độ của hai nhánh tương ứng bằng nhau. Do đó, quỹ đạo bàn chân bảo đảm tính liên tục về vị trí. Tuy nhiên, tính liên tục của đạo hàm theo pha không được bảo đảm trong trường hợp tổng quát. Khi các tham số biên độ của những nhánh liên tiếp khác nhau, vận tốc bàn chân có thể thay đổi đột ngột tại các điểm chuyển tiếp nếu tốc độ biến thiên pha khác không.
+
+\subsubsection{Vận tốc và gia tốc bàn chân}
+Vận tốc mong muốn của bàn chân được xác định bằng đạo hàm của vector vị trí theo thời gian:
+\[
+\dot{\boldsymbol{p}}_i^d
+=
+\frac{\partial\boldsymbol{p}_i^d}
+{\partial\varphi_i}
+\dot{\varphi}_i
+\]
+
+Tương tự, gia tốc mong muốn của bàn chân được xác định bởi:
+
+\[
+\ddot{\boldsymbol{p}}_i^d
+=
+\frac{\partial^2\boldsymbol{p}_i^d}
+{\partial\varphi_i^2}\dot{\varphi}_i^2
++
+\frac{\partial\boldsymbol{p}_i^d}
+{\partial\varphi_i}\ddot{\varphi}_i
+\]
+
+Các biểu thức trên được áp dụng trong từng miền mà hàm quỹ đạo khả vi. Như vậy, vận tốc và gia tốc của bàn chân phụ thuộc đồng thời vào các tham số hình học của quỹ đạo và quy luật biến thiên của biến pha. Đây là cơ sở để lựa chọn các thông số chuyển động phù hợp với giới hạn vận tốc và khả năng đáp ứng của cơ cấu chấp hành.

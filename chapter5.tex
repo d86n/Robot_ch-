@@ -1,0 +1,45 @@
+\chapter{Kết luận và hướng phát triển}
+
+Chương này tổng kết toàn bộ các kết quả nghiên cứu, thiết kế, mô phỏng và thực nghiệm đã đạt được trong khuôn khổ đồ án tốt nghiệp. Bên cạnh việc chỉ ra những mặt còn hạn chế về kết cấu cơ khí và phương pháp điều khiển vòng hở hiện tại, chương này đề xuất các hướng nghiên cứu mở rộng nhằm hoàn thiện hệ thống và nâng cao khả năng thích nghi của robot trong tương lai.
+
+\section{Kết quả đạt được}
+
+Đồ án đã thực hiện nghiên cứu, thiết kế và xây dựng hệ thống điều khiển chuyển động cho robot bốn chân trên cơ sở mô hình động học và mô hình quỹ đạo bàn chân kế thừa từ công trình nghiên cứu đã công bố. Các kết quả chính đạt được bao gồm:
+
+\begin{itemize}
+    \item Thiết lập mô hình động học thuận và động học nghịch của robot dựa trên phương pháp Denavit-Hartenberg.
+    \item Áp dụng mô hình quỹ đạo bàn chân của Suzuki và cộng sự, kết hợp phương pháp co giãn pha và mở rộng quỹ đạo theo phương ngang.
+    \item Thiết kế và chế tạo robot bốn chân có kết cấu thân cứng, cấu hình chân all-elbow với 12 khớp chủ động.
+    \item Xây dựng hệ thống điều khiển sử dụng vi điều khiển Teensy 4.1 và động cơ servo ST3215-HS.
+    \item Triển khai thuật toán tạo dáng đi Walk, Trot và Pace dựa trên phương pháp phối hợp pha giữa các chân.
+    \item Xây dựng chương trình mô phỏng động học trên MATLAB nhằm kiểm chứng mô hình toán học và trực quan hóa các chế độ chuyển động.
+    \item Triển khai thuật toán điều khiển trên hệ thống nhúng, kết hợp phương pháp làm mượt tín hiệu điều khiển và truyền lệnh đồng bộ đến các động cơ.
+\end{itemize}
+
+Các kết quả trên tạo cơ sở cho việc đánh giá tính khả thi của phương pháp điều khiển và tiếp tục phát triển hệ thống robot bốn chân.
+
+\section{Hạn chế của đề tài}
+
+Mặc dù đã đạt được những kết quả nhất định, đề tài vẫn tồn tại một số hạn chế:
+
+\begin{itemize}
+    \item Phương pháp tạo dáng đi sử dụng cơ chế điều khiển vòng hở, chưa tích hợp phản hồi trạng thái thân robot và lực tiếp xúc giữa bàn chân với mặt đất.
+    \item Mô hình điều khiển chủ yếu dựa trên động học, chưa xét đầy đủ các yếu tố động lực học như quán tính, lực tương tác và mô-men tại các khớp.
+    \item Mô hình mô phỏng trên MATLAB mới tập trung vào kiểm chứng động học, chưa phản ánh đầy đủ sự tương tác vật lý giữa robot và môi trường.
+    \item Kết cấu cơ khí chế tạo bằng công nghệ in 3D có thể chịu ảnh hưởng của sai số gia công, độ rơ tại các khớp và tính dị hướng của vật liệu.
+    \item Thuật toán điều khiển trên robot thực tế chưa triển khai chức năng xoay thân tại chỗ như trong chương trình mô phỏng.
+    \item Các tham số điều khiển chưa được tối ưu hóa một cách có hệ thống theo tiêu chí ổn định, tốc độ và hiệu suất sử dụng năng lượng.
+\end{itemize}
+
+\section{Hướng phát triển}
+
+Trên cơ sở các kết quả đạt được và những hạn chế còn tồn tại, đề tài có thể tiếp tục được phát triển theo các hướng sau:
+
+\begin{itemize}
+    \item Tích hợp cảm biến IMU và cảm biến lực tại bàn chân nhằm thu thập thông tin trạng thái và xây dựng hệ thống điều khiển vòng kín.
+    \item Nghiên cứu mô hình động lực học và các phương pháp điều khiển cân bằng thân robot.
+    \item Phát triển thuật toán điều chỉnh quỹ đạo bàn chân và chuyển đổi dáng đi thích nghi với điều kiện địa hình.
+    \item Hoàn thiện thuật toán điều khiển chuyển động xoay thân và chuyển động đa hướng.
+    \item Sử dụng môi trường mô phỏng vật lý như MuJoCo để khảo sát đặc tính động lực học và tương tác giữa robot với môi trường.
+    \item Tối ưu hóa kết cấu cơ khí, hệ thống cấp nguồn và các tham số điều khiển nhằm nâng cao khả năng vận động và hiệu suất sử dụng năng lượng.
+\end{itemize}

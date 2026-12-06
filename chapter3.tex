@@ -1,0 +1,1006 @@
+\chapter{Thiết kế và xây dựng hệ thống}
+
+Chương này trình bày chi tiết quá trình thiết kế, chế tạo và tích hợp hoàn chỉnh hệ thống robot bốn chân từ phần cứng đến phần mềm điều khiển. Cụ thể, nội dung chương đề cập đến kiến trúc tổng thể, thiết kế kết cấu cơ khí và tính toán lựa chọn cơ cấu chấp hành, thiết kế hệ thống điện tử - cấp nguồn - truyền thông, cũng như phát triển thuật toán điều khiển dáng đi, giải động học nghịch và triển khai chương trình trên vi điều khiển nhúng Teensy 4.1.
+
+\section{Kiến trúc tổng thể hệ thống}
+
+Hệ thống robot bốn chân được thiết kế trên cơ sở tích hợp kết cấu cơ khí, hệ thống điện và phần mềm điều khiển. Kiến trúc điều khiển sử dụng mô hình động học kết hợp với mô hình quỹ đạo bàn chân đã trình bày trong chương 2 để xác định vị trí mong muốn của các khớp trong quá trình vận động.
+
+Bộ điều khiển trung tâm tiếp nhận lệnh chuyển động, xác định các thông số dáng đi và tạo quỹ đạo mong muốn cho từng bàn chân. Thông qua phương trình động học nghịch, vị trí bàn chân được chuyển đổi thành các góc khớp tương ứng. Các giá trị góc khớp sau đó được chuyển đổi thành giá trị điều khiển và truyền đến cơ cấu chấp hành thông qua giao tiếp truyền thông nối tiếp.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{sơ đồ khối phần cứng.pdf}
+    \caption{Sơ đồ khối tổng quan của hệ thống phần cứng}
+    \label{phancung}
+\end{figure}
+
+Sơ đồ khối tổng quan phần cứng ở Hình \ref{phancung} thể hiện mối liên kết cấp nguồn và truyền thông giữa năm khối chức năng chính của robot:
+
+\begin{itemize}
+    \item \textbf{Pin LiPo 3S:} Đóng vai trò nguồn năng lượng chính (điện áp danh định 11,1 V, tối đa 12,6 V), cấp trực tiếp nguồn động lực cho mạch giao tiếp động cơ và cấp đầu vào cho mạch hạ áp.
+    \item \textbf{Mạch hạ áp DC-DC:} Hạ điện áp từ pin LiPo 3S xuống mức điện áp thấp ổn định (5 V) để nuôi mạch điều khiển trung tâm, bảo đảm cách ly nhiễu nguồn động lực và dùng chung điểm tham chiếu đất (GND).
+    \item \textbf{Mạch điều khiển trung tâm Teensy 4.1:} Thực hiện tính toán quỹ đạo bàn chân, giải bài toán động học nghịch và trao đổi dữ liệu điều khiển hai chiều với mạch giao tiếp động cơ thông qua chuẩn truyền thông nối tiếp UART.
+    \item \textbf{Mạch giao tiếp động cơ:} Chuyển đổi tín hiệu UART hai dây (TX, RX) từ Teensy 4.1 sang đường truyền dữ liệu một dây (DATA) theo cơ chế bán song công, đồng thời phân phối nguồn điện từ pin LiPo ra bus động cơ.
+    \item \textbf{Hệ thống 12 động cơ ST3215-HS:} Nhận lệnh vị trí, tốc độ đồng bộ và gửi dữ liệu phản hồi trạng thái ngược lại bộ điều khiển trung tâm thông qua đường bus dữ liệu chung.
+\end{itemize}
+
+\section{Thiết kế hệ thống cơ khí}
+
+\subsection{Lựa chọn cấu trúc cơ khí và vật liệu chế tạo}
+
+Robot được thiết kế theo cấu trúc thân cứng kết hợp với cấu hình chân all-elbow. Mỗi chân gồm ba khớp quay chủ động, cho phép điều chỉnh vị trí bàn chân trong không gian ba chiều. Toàn bộ robot có 12 khớp chủ động, được điều khiển thông qua 12 động cơ servo.
+
+Kết cấu cơ khí được thiết kế nhằm đáp ứng yêu cầu về không gian làm việc của các chân, khả năng bố trí cơ cấu chấp hành và khả năng tích hợp các thành phần điện tử.
+
+Vật liệu PETG (Polyethylene Terephthalate Glycol) được lựa chọn để chế tạo các chi tiết cơ khí của robot nhờ sự cân bằng giữa độ bền cơ học, khối lượng, chi phí và khả năng gia công. PETG có độ bền kéo, độ bền uốn và độ dai va đập phù hợp với yêu cầu chế tạo robot thực nghiệm. Bên cạnh đó, công nghệ in 3D cho phép giảm khối lượng kết cấu thông qua việc điều chỉnh mật độ điền đầy, đồng thời thuận tiện trong quá trình chế tạo, hiệu chỉnh và thay thế các chi tiết. Chi phí vật liệu và gia công tương đối thấp cũng là yếu tố phù hợp với điều kiện thực hiện đồ án.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Thông số} & \textbf{Giá trị} \\
+        \midrule
+        Loại vật liệu & PETG \\
+        Khối lượng riêng & 1.25 g/cm\(^3\) \\
+        Độ bền kéo (X-Y) & 51 $\pm$ 1 MPa \\
+        Độ bền kéo (Z) & 35 $\pm$ 6 MPa \\
+        Mô đun đàn hồi (X-Y) & 2780 $\pm$ 65 MPa \\
+        Mô đun đàn hồi (Z) & 2550 $\pm$ 100 MPa \\
+        Độ bền uốn (X-Y) & 75 $\pm$ 3 MPa \\
+        Độ bền uốn (Z) & 56 $\pm$ 4 MPa \\
+        Nhiệt độ biến dạng nhiệt & 245 \(^\circ\)C \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.1cm}
+    \caption{Bảng đặc tính cơ học và vật lý của vật liệu}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Thông số} & \textbf{Giá trị} \\
+        \midrule
+        Công nghệ in & FDM \\
+        Nhiệt độ đầu phun & 225 \(^\circ\)C \\
+        Nhiệt độ bàn in & 65 \(^\circ\)C \\
+        Chiều cao lớp in & 0.2 mm \\
+        Mật độ điền đầy & 15\% \\
+        Kiểu điền đầy & Tổ ong 3D \\
+        Số lớp thành & 3 lớp \\
+        Đường kính đầu phun & 0.4 mm \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.1cm}
+    \caption{Thông số cài đặt in 3D}
+\end{table}
+
+\subsection{Thông số kỹ thuật của robot}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{robot cho.pdf}
+    \caption{Ảnh ngoại hình robot trên phần mềm SolidWorks}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{ảnh thật.jpg}    
+    \caption{Ảnh thật của robot}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.6} 
+    \begin{tabular}{llll} 
+        \toprule
+        \textbf{Thông số} & \textbf{Ký hiệu} & \textbf{Giá trị} & \textbf{Đơn vị} \\
+        \midrule
+        Chiều dài thân & \(L\) & 190 & mm \\
+        Chiều rộng thân & \(W\) & 86 & mm \\
+        Chiều cao thân & \(H\) & 56 & mm \\
+        Chiều dài khâu đùi & \(a_2\) & 100 & mm \\
+        Chiều dài khâu cẳng chân & \(a_3\) & 100 & mm \\
+        Độ lệch khâu & \(d_2\) & 48 & mm \\
+        Khối lượng toàn bộ robot & \(m\) & 1.3 & kg \\
+        Khối lượng thân robot & \(m_b\) & 0.9 & kg \\
+        Khối lượng mỗi chân & \(m_l\) & 0.1 & kg \\
+        Số khớp chủ động & \(n\) & 12 & khớp \\
+        Chiều cao tư thế đứng danh định & \(h_0\) & 170 & mm \\
+        \bottomrule
+    \end{tabular}
+    \caption{Thông số kỹ thuật của robot}
+    \label{tab:thong_so_robot}
+\end{table}
+
+\subsection{Lựa chọn cơ cấu chấp hành}
+
+Động cơ servo ST3215-HS được sử dụng làm cơ cấu chấp hành tại các khớp của robot. Động cơ tích hợp bộ mã hóa từ, hộp giảm tốc, bộ điều khiển bên trong và giao tiếp truyền thông nối tiếp, cho phép điều khiển vị trí cũng như đọc các thông số phản hồi.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.6} 
+    \begin{tabular}{lr} 
+        \toprule
+        \textbf{Thông số} & \textbf{Giá trị} \\
+        \midrule
+        Model & ST3215-HS \\
+        Điện áp hoạt động & 6--12.6 V \\
+        Mô-men định mức tại 12 V & 6 kgf.cm \\
+        Mô-men khóa trục tại 12 V & 20 kgf.cm \\
+        Tốc độ không tải tại 12 V & 106 rpm \\
+        Độ phân giải encoder & 4096 mức/vòng \\
+        Dòng điện không tải & 240 mA \\
+        Dòng điện khóa trục & 2.4 A \\
+        Tốc độ truyền thông mặc định & 1 Mbps \\
+        \bottomrule
+    \end{tabular}
+    \caption{Thông số kỹ thuật của động cơ ST3215-HS}
+    \label{tab:thong_so_dong_co}
+\end{table}
+
+Để đánh giá khả năng chịu tải của cơ cấu chấp hành, mô-men yêu cầu tại các khớp được ước lượng trong điều kiện tải trọng phân bố đều giữa các chân chống đất, bỏ qua ảnh hưởng của quán tính, lực ma sát và các nhiễu động bên ngoài.
+
+Gọi \(m\) là khối lượng toàn bộ robot và \(n\) là số chân chống đất. Phản lực theo phương thẳng đứng tại mỗi bàn chân được xác định gần đúng bởi:
+\[
+F_z=\frac{mg}{n}
+\]
+Trong đó, \(g=9,81\,\mathrm{m/s^2}\).
+
+Mô-men do phản lực mặt đất gây ra tại mỗi khớp được xác định bởi:
+\[
+\tau_j=F_zl_j
+\]
+Trong đó, \(l_j\) là cánh tay đòn của lực đối với trục khớp thứ \(j\).
+
+Xét tư thế đứng danh định của robot, với các thông số hình học:
+\[
+a_2=a_3=100\,\mathrm{mm},\quad d_2=48\,\mathrm{mm}
+\]
+
+Mô-men tại ba khớp được xác định gần đúng như sau:
+
+Khớp dạng - khép (HAA):
+\[
+|\tau_1|=\frac{mg}{n}d_2
+\]
+
+Khớp hông:
+\[
+|\tau_2|=\frac{mg}{n}
+\left|a_2\cos q_2+a_3\cos(q_2+q_3)\right|
+\]
+
+Khớp gối:
+\[
+|\tau_3|=\frac{mg}{n}
+\left|a_3\cos(q_2+q_3)\right|
+\]
+
+Xét trường hợp robot thực hiện dáng đi Trot hoặc Pace với hai chân chống đất danh định (\(n=2\)), sử dụng các thông số hình học và góc khớp tại tư thế đứng trong chương trình, thu được biểu thức mô-men yêu cầu theo khối lượng \(m\):
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{l c r} 
+        \toprule
+        \textbf{Khớp} & \textbf{Cánh tay đòn xấp xỉ (mm)} & \textbf{Mô-men yêu cầu (kgf\(\cdot\)cm)} \\
+        \midrule
+        Khớp dạng -- khép & 48 & 2,4\(m\) \\
+        Khớp hông & 20,3 & 1,015\(m\) \\
+        Khớp gối & 33,9 & 1,695\(m\) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Động cơ được lựa chọn cần thỏa mãn điều kiện:
+\[
+\boxed{\tau_{\mathrm{rated}}\geq K_s\tau_{\mathrm{required}}}
+\]
+Trong đó, \(\tau_{\mathrm{rated}}=6\,\mathrm{kgf\cdot cm}\) là mô-men định mức của động cơ, \(\tau_{\mathrm{required}}\) là mô-men yêu cầu tại khớp và \(K_s\) là hệ số an toàn.
+
+Thay khối lượng toàn bộ robot \(m=1,3\,\mathrm{kg}\) vào các biểu thức trên, phản lực thẳng đứng tại mỗi chân là:
+\[
+F_z=\frac{mg}{n}
+=\frac{1,3\times9,81}{2}
+=6,377\,\mathrm{N}
+\]
+
+Lựa chọn sơ bộ hệ số an toàn \(K_s=1,5\) để dự phòng tải trọng phát sinh trong quá trình vận động, mô-men thiết kế tại từng khớp được xác định bởi:
+\[
+\tau_{\mathrm{design},j}=K_s\tau_j
+\]
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}l r r r@{}} 
+        \toprule
+        \textbf{Thông số} & \textbf{Khớp dạng -- khép} & \textbf{Khớp hông} & \textbf{Khớp gối} \\
+        \midrule
+        Cánh tay đòn (mm) & 48 & 20,3 & 33,9 \\
+        Mô-men yêu cầu (N\(\cdot\)m) & 0,306 & 0,129 & 0,216 \\
+        Mô-men yêu cầu (kgf\(\cdot\)cm) & 3,12 & 1,32 & 2,20 \\
+        Mô-men thiết kế (kgf\(\cdot\)cm) & 4,68 & 1,98 & 3,31 \\
+        Mô-men định mức (kgf\(\cdot\)cm) & 6 & 6 & 6 \\
+        Đánh giá sơ bộ & Đạt & Đạt & Đạt \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Điều kiện lựa chọn động cơ:
+\[
+\tau_{\mathrm{rated}}\geq
+K_s\max_{j=1,2,3}(\tau_j)
+\]
+
+Thay các giá trị tính toán:
+\[
+6>4,68\quad(\mathrm{kgf\cdot cm})
+\]
+
+Kết quả tính toán cho thấy khớp dạng - khép có mô-men yêu cầu lớn nhất tại tư thế danh định, với mô-men thiết kế đạt 4,68 kgf\(\cdot\)cm sau khi xét hệ số an toàn. Giá trị này nhỏ hơn mô-men định mức 6 kgf\(\cdot\)cm của động cơ ST3215-HS tại điện áp 12 V. Do đó, động cơ ST3215-HS đáp ứng yêu cầu mô-men trong điều kiện tải trọng gần tĩnh được khảo sát và được lựa chọn làm cơ cấu chấp hành cho robot.
+
+\section{Thiết kế hệ thống điện và điều khiển}
+
+\subsection{Bộ điều khiển trung tâm}
+
+Vi điều khiển Teensy 4.1 được sử dụng làm bộ điều khiển trung tâm của robot, đảm nhiệm các chức năng tính toán quỹ đạo bàn chân, giải bài toán động học nghịch, xác định giá trị điều khiển các khớp và thực hiện truyền thông với các động cơ servo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{teensy41_4.jpg}
+    \caption{Ảnh mạch Teensy 4.1}
+    \label{fig:teensy41}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Thông số} & \textbf{Giá trị} \\
+        \midrule
+        Vi xử lý & NXP i.MX RT1062 \\
+        Kiến trúc & ARM Cortex-M7, 32 bit \\
+        Tần số hoạt động & 600 MHz \\
+        Bộ nhớ RAM & 1 MB \\
+        Bộ nhớ Flash & 8 MB \\
+        Bộ xử lý số thực (FPU) & 32 bit và 64 bit \\
+        Mức điện áp logic & 3.3 V \\
+        Số cổng UART & 8 \\
+        Số cổng SPI & 3 \\
+        Số cổng I2C & 3 \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+    \caption{Thông số kỹ thuật của Teensy 4.1}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{coremark_barchart_t41_small.png}
+    \caption{So sánh hiệu năng tính toán của các nền tảng vi điều khiển thông qua chỉ số CoreMark}
+    \label{fig:coremark}
+\end{figure}
+
+Hình \ref{fig:coremark} thể hiện kết quả so sánh hiệu năng tính toán giữa các nền tảng vi điều khiển thông qua bài kiểm tra CoreMark. Teensy 4.1 đạt 2314 điểm, cao gấp khoảng 5,2 lần Teensy 3.6 và 6,6 lần ESP32. Hiệu năng tính toán cao tạo điều kiện thuận lợi cho việc thực hiện các phép tính lượng giác, giải bài toán động học nghịch và cập nhật giá trị điều khiển cho 12 động cơ trong mỗi chu kỳ điều khiển. Do đó, Teensy 4.1 được lựa chọn làm bộ điều khiển trung tâm của robot nhằm đáp ứng yêu cầu tính toán và hỗ trợ mở rộng hệ thống.
+
+\subsection{Mạch giao tiếp động cơ}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\textwidth]{bus servo adapter.jpg}
+    \caption{Ảnh thực tế mạch giao tiếp động cơ}
+    \label{fig:bus_servo_adapter}
+\end{figure}
+
+Hệ thống sử dụng Bus Servo Adapter của Waveshare để thực hiện giao tiếp giữa vi điều khiển và các động cơ servo. Mạch thực hiện chuyển đổi giao tiếp UART với hai đường tín hiệu TX và RX sang đường tín hiệu DATA dùng chung của bus servo, cho phép truyền và nhận dữ liệu theo cơ chế bán song công.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Bus Servo Adapter (A)-Sch.pdf}
+    \caption{Sơ đồ nguyên lý mạch giao tiếp động cơ}
+    \label{fig:bus servo adapter schematic}
+\end{figure}
+
+Theo sơ đồ nguyên lý ở Hình \ref{fig:bus servo adapter schematic}, khối giao tiếp sử dụng hai bộ đệm logic ba trạng thái SN74LVC1G126 và SN74LVC1G125 để điều khiển đường truyền và đường nhận dữ liệu. Tín hiệu TXEN được tạo bởi mạch transistor nhằm điều khiển trạng thái hoạt động của hai bộ đệm, cho phép sử dụng chung đường tín hiệu DATA mà không cần sử dụng thêm chân điều khiển chiều truyền trên vi điều khiển.
+
+Bus Servo Adapter được lựa chọn nhờ khả năng tương thích với giao tiếp UART của Teensy 4.1 và động cơ ST3215-HS, hỗ trợ kết nối nhiều động cơ trên cùng một đường bus, đồng thời tích hợp mạch cấp nguồn cho động cơ. Việc sử dụng mạch này giúp đơn giản hóa hệ thống dây dẫn, giảm số lượng chân giao tiếp cần sử dụng và thuận tiện cho quá trình tích hợp 12 động cơ trên robot.
+
+\subsection{Giao thức truyền thông}
+
+\subsubsection{Nguyên lý truyền thông}
+
+Hệ thống sử dụng giao thức truyền thông nối tiếp không đồng bộ theo cơ chế bán song công, với tốc độ truyền mặc định của động cơ là 1 Mbps. Mỗi khung dữ liệu gồm 1 bit bắt đầu, 8 bit dữ liệu và 1 bit kết thúc, không sử dụng bit kiểm tra chẵn lẻ (8N1).
+
+Mỗi động cơ được gán một địa chỉ ID riêng biệt, cho phép bộ điều khiển giao tiếp với từng động cơ hoặc đồng thời nhiều động cơ trên cùng một đường bus. Trong hệ thống robot, 12 động cơ được gán ID từ 1 đến 12.
+
+\subsubsection{Cấu trúc gói tin}
+
+Cấu trúc gói lệnh điều khiển động cơ:
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5} 
+    \begin{tabular}{llllll} 
+        \toprule
+        \textbf{Header} & \textbf{ID} & \textbf{Length} & \textbf{Instruction} & \textbf{Parameters} & \textbf{Checksum} \\
+        \midrule
+        0xFF 0xFF & 1 byte & 1 byte & 1 byte & N byte & 1 byte \\
+        \bottomrule
+    \end{tabular}
+    \caption{Cấu trúc gói tin}
+    \label{tab:packet_structure}
+\end{table}
+
+Ý nghĩa của các trường dữ liệu trong gói tin được mô tả như sau:
+
+\begin{itemize}
+    \item Header: Hai byte 0xFF xác định điểm bắt đầu gói tin
+    \item ID: Địa chỉ động cơ nhận lệnh
+    \item Length: Độ dài dữ liệu, được xác định bằng \(N+2\)
+    \item Instruction: Mã lệnh thực thi
+    \item Parameters: Các tham số tương ứng với lệnh
+    \item Checksum: Mã kiểm tra tính toàn vẹn của gói tin
+\end{itemize}
+
+Giá trị Checksum được xác định bằng phép đảo bit của tổng các byte dữ liệu, chỉ xét 8 bit thấp:
+\[
+C=\overline{
+\left(ID+L+I+\sum_{k=1}^{N}P_k\right)
+\bmod 256
+}
+\]
+
+Trong đó, \(L\) là giá trị trường Length, \(I\) là mã lệnh và \(P_k\) là byte tham số thứ \(k\).
+
+\subsubsection{Các lệnh truyền thông}
+Các lệnh truyền thông chính được sử dụng:
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.6} 
+    \begin{tabular}{lll} 
+        \toprule
+        \textbf{Lệnh} & \textbf{Mã lệnh} & \textbf{Chức năng} \\
+        \midrule
+        PING & 0x01 & Kiểm tra kết nối \\
+        READ DATA & 0x02 & Đọc dữ liệu \\
+        WRITE DATA & 0x03 & Ghi dữ liệu \\
+        REG WRITE & 0x04 & Ghi lệnh chờ thực thi \\
+        ACTION & 0x05 & Kích hoạt lệnh đã ghi \\
+        SYNC WRITE & 0x83 & Gửi lệnh điều khiển đồng bộ nhiều động cơ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Danh sách các lệnh điều khiển}
+    \label{tab:commands}
+\end{table}
+
+\subsubsection{Phương pháp truyền lệnh đồng bộ}
+
+Do robot có 12 động cơ cần phối hợp chuyển động trong mỗi chu kỳ điều khiển, lệnh SYNC WRITE (0x83) được sử dụng để truyền các thông số điều khiển đến toàn bộ động cơ trong cùng một gói tin.
+
+Trong chương trình, dữ liệu điều khiển của mỗi động cơ gồm 7 byte, được ghi liên tiếp từ địa chỉ thanh ghi 0x29.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}llr@{}} 
+        \toprule
+        \textbf{Thông số} & \textbf{Địa chỉ thanh ghi} & \textbf{Kích thước} \\
+        \midrule
+        Gia tốc đặt & 0x29 & 1 byte \\
+        Vị trí đặt & 0x2A--0x2B & 2 byte \\
+        Thời gian đặt & 0x2C--0x2D & 2 byte \\
+        Tốc độ đặt & 0x2E--0x2F & 2 byte \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+\end{table}
+
+Độ dài trường Length của gói tin SYNC WRITE được xác định bởi:
+\[
+L=(l+1)n+4
+\]
+
+Trong đó, \(l\) là số byte dữ liệu của mỗi động cơ và \(n\) là số lượng động cơ.
+
+Với \(l=7\) và \(n=12\), ta có:
+\[
+L=(7+1)\times12+4=100\;\text{byte}
+\]
+
+Tổng kích thước gói tin là 104 byte.
+
+Lệnh SYNC WRITE sử dụng địa chỉ quảng bá 0xFE và không yêu cầu gói tin phản hồi. Việc sử dụng phương pháp truyền lệnh đồng bộ giúp giảm số lần truyền dữ liệu, hạn chế độ trễ giữa các lệnh điều khiển khớp và hỗ trợ sự phối hợp chuyển động giữa các chân.
+
+\subsection{Thiết kế hệ thống cấp nguồn}
+
+Hệ thống sử dụng pin LiPo 3S có dung lượng 2200 mAh để cấp nguồn cho robot. Pin gồm ba cell mắc nối tiếp, có điện áp danh định 11,1 V và điện áp khi sạc đầy 12,6 V, phù hợp với dải điện áp hoạt động của động cơ ST3215-HS (6-12,6 V).
+
+\subsubsection{Tính toán dòng điện yêu cầu}
+
+Robot sử dụng 12 động cơ ST3215-HS. Theo thông số kỹ thuật của động cơ tại 12 V, dòng điện không tải là 240 mA và dòng điện khóa trục là 2,4 A.
+
+Tổng dòng điện khi các động cơ quay không tải:
+\[
+I_0=12\times0,24=2,88\,\mathrm{A}
+\]
+
+Tổng dòng điện trong trường hợp tất cả động cơ đồng thời bị khóa trục:
+\[
+I_{\mathrm{stall}}=12\times2,4=28,8\,\mathrm{A}
+\]
+
+Đây là hai trường hợp tham chiếu để lựa chọn pin, dây dẫn và các thành phần phân phối nguồn. Dòng điện thực tế phụ thuộc vào tải trọng, dáng đi và trạng thái hoạt động của từng động cơ.
+
+\subsubsection{Xác định khả năng xả của pin}
+
+Dòng điện xả liên tục tối đa của pin được xác định theo biểu thức:
+\[
+I_{\max}=C_rQ
+\]
+
+Trong đó, \(C_r\) là hệ số xả liên tục của pin và \(Q=2,2\,\mathrm{Ah}\) là dung lượng pin.
+
+Để đáp ứng dòng điện trong trường hợp khóa trục đồng thời của 12 động cơ, hệ số xả tối thiểu theo tính toán là:
+\[
+C_{r,\min}=\frac{28,8}{2,2}\approx13,09
+\]
+
+Pin cần có khả năng cung cấp dòng điện phù hợp, hạn chế hiện tượng sụt áp khi nhiều động cơ hoạt động đồng thời.
+
+\subsubsection{Phương án phân phối nguồn}
+
+Nguồn điện từ pin LiPo được phân phối đến hệ thống động cơ thông qua Bus Servo Adapter. Bộ điều khiển Teensy 4.1 cần được cấp nguồn điện áp thấp phù hợp, không được cấp trực tiếp điện áp 11,1 V từ pin. Các thành phần trong hệ thống sử dụng chung điểm GND để bảo đảm hoạt động truyền thông.
+
+\section{Thiết kế thuật toán điều khiển chuyển động}
+
+\subsection{Kiến trúc điều khiển chuyển động}
+
+Thuật toán điều khiển chuyển động được xây dựng dựa trên mô hình động học và mô hình quỹ đạo bàn chân đã trình bày trong chương 2. Hệ thống sử dụng phương pháp điều khiển vòng hở ở cấp tạo dáng đi, trong đó chuyển động của các chân được xác định thông qua biến pha và các tham số quỹ đạo mà không sử dụng tín hiệu phản hồi từ môi trường để hiệu chỉnh dáng đi.
+
+Từ lệnh chuyển động đầu vào, bộ điều khiển xác định biến pha của từng chân, tính toán vị trí mong muốn của bàn chân trong không gian và giải bài toán động học nghịch. Các góc khớp thu được được chuyển đổi thành giá trị vị trí và tốc độ đặt cho động cơ servo.
+
+\subsection{Thuật toán tạo và phối hợp dáng đi}
+\subsubsection{Tạo biến pha chung}
+Biến pha chung được sử dụng làm cơ sở đồng bộ chuyển động giữa bốn chân. Quy luật biến thiên pha được xác định bởi:
+\[
+\dot{\varphi}=\omega
+\]
+
+Trong hệ thống điều khiển số, biến pha được cập nhật theo phương trình:
+\[
+\varphi[k+1]=
+\left(\varphi[k]+\omega\Delta t_k\right)
+\bmod 2\pi
+\]
+
+Trong đó:
+\begin{itemize}
+    \item \(\varphi[k]\): Biến pha chung tại lần cập nhật thứ \(k\).
+    \item \(\omega\): Tần số góc của chu kỳ dáng đi (rad/s).
+    \item \(\Delta t_k\): Khoảng thời gian giữa hai lần cập nhật (s).
+\end{itemize}
+
+Chu kỳ dáng đi danh định được xác định bởi:
+\[
+T=\frac{2\pi}{\omega}
+\]
+
+Với giá trị mặc định \(\omega=3\,\mathrm{rad/s}\), chu kỳ dáng đi xấp xỉ \(2,094\,\mathrm{s}\).
+
+\subsubsection{Phối hợp pha giữa các chân}
+
+Biến pha của chân thứ \(i\) được xác định từ biến pha chung và độ trễ pha tương ứng:
+
+\[
+\varphi_i=
+(\varphi-\delta_i)\bmod 2\pi
+\]
+
+Trong đó, \(\delta_i\) là độ trễ pha của chân thứ \(i\) so với chân tham chiếu LF.
+
+Các giá trị độ trễ pha được thiết lập tương ứng với từng dáng đi.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lllll} 
+        \toprule
+        \textbf{Dáng đi} & \textbf{LF} & \textbf{RF} & \textbf{LH} & \textbf{RH} \\
+        \midrule
+        Trot & 0 & \(\pi\) & \(\pi\) & 0 \\
+        Pace & 0 & \(\pi\) & 0 & \(\pi\) \\
+        Walk & 0 & \(\pi\) & \(3\pi/2\) & \(\pi/2\) \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+    \caption{Độ trễ pha của các chân tương ứng với từng dáng đi.}
+\end{table}
+
+Việc thay đổi bộ thông số độ trễ pha cho phép tạo các dáng đi khác nhau mà không cần thay đổi cấu trúc thuật toán.
+
+\subsubsection{Phương pháp co giãn pha}
+
+Phương trình quỹ đạo gốc của Suzuki và cộng sự phân chia pha vung và pha chống thành hai miền có độ rộng góc pha bằng nhau. Để điều chỉnh tỷ lệ thời gian thực hiện hai pha mà vẫn giữ nguyên hình dạng hình học của quỹ đạo, thuật toán sử dụng phương pháp ánh xạ lại biến pha.
+
+Gọi \(\gamma\) là tỷ lệ thời gian pha vung trong một chu kỳ:
+
+\[
+\gamma=\frac{t_{\mathrm{swing}}}{T}
+=1-\beta
+\]
+
+Chuẩn hóa biến pha của chân thứ \(i\):
+
+\[
+u_i=\frac{\varphi_i}{2\pi}
+\]
+
+Biến pha quỹ đạo \(\psi_i\) được xác định bởi:
+
+\[
+\psi_i=
+\begin{cases}
+\displaystyle\pi\frac{u_i}{\gamma},
+&0\leq u_i<\gamma\\[8pt]
+\displaystyle\pi+
+\pi\frac{u_i-\gamma}{1-\gamma},
+&\gamma\leq u_i<1
+\end{cases}
+\]
+
+Phương pháp này cho phép pha vung chiếm tỷ lệ \(\gamma\) và pha chống chiếm tỷ lệ \(1-\gamma\) trong chu kỳ dáng đi.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lcc} 
+        \toprule
+        \textbf{Dáng đi} & \textbf{Tỷ lệ pha vung \(\gamma\)} & \textbf{Hệ số pha chống \(\beta\)} \\
+        \midrule
+        Trot & 0,50 & 0,50 \\
+        Pace & 0,50 & 0,50 \\
+        Walk & 0,25 & 0,75 \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+    \caption{Tỷ lệ thời gian pha vung và pha chống.}
+\end{table}
+
+Đối với dáng đi Walk, phương pháp co giãn pha kết hợp với độ trễ pha giữa các chân bảo đảm luôn có ít nhất ba chân thuộc miền pha chống danh định. Điều này tạo điều kiện thuận lợi cho việc duy trì ổn định tĩnh của robot.
+
+Khi \(\gamma=0,5\), phép ánh xạ trở thành \(\psi_i=\varphi_i\), tương ứng với cách phân chia miền pha của mô hình quỹ đạo gốc.
+
+\subsection{Xác định vị trí quỹ đạo danh định}
+
+Vị trí danh định của quỹ đạo bàn chân được xác định dựa trên tư thế đứng ban đầu của robot. Phương pháp này giúp hạn chế sự thay đổi đột ngột về vị trí khớp khi chuyển từ trạng thái đứng sang trạng thái di chuyển.
+
+Với các góc khớp tương ứng với tư thế đứng, tọa độ theo phương dọc và độ sâu của bàn chân trong mặt phẳng chân được xác định bằng động học thuận:
+
+\[
+R_i=a_2\cos q_{i,2}
++a_3\cos(q_{i,2}+q_{i,3})
+\]
+
+\[
+h_i=a_2\sin q_{i,2}
++a_3\sin(q_{i,2}+q_{i,3})
+\]
+
+Do bốn chân có cùng cấu trúc hình học, vị trí quỹ đạo danh định được xác định bằng giá trị trung bình:
+
+\[
+x_{\mathrm{off}}=\frac{1}{4}\sum_{i=1}^{4}R_i
+\]
+
+\[
+z_{\mathrm{off}}=-\frac{1}{4}\sum_{i=1}^{4}h_i
+\]
+
+Từ các thông số hình học và giá trị vị trí động cơ tại tư thế đứng được khai báo trong chương trình, thu được:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lr} 
+        \toprule
+        \textbf{Tham số} & \textbf{Giá trị} \\
+        \midrule
+        \(a_2\) & 100 mm \\
+        \(a_3\) & 100 mm \\
+        \(d_2\) & 48 mm \\
+        \(x_{\mathrm{off}}\) & 20,30 mm \\
+        \(z_{\mathrm{off}}\) & \(-178,04\) mm \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Việc sử dụng chung vị trí quỹ đạo danh định giúp thống nhất mô hình chuyển động của bốn chân, trong khi sai khác về vị trí lắp đặt động cơ được xử lý thông qua các giá trị hiệu chỉnh riêng tại từng khớp.
+
+\subsection{Thuật toán tạo quỹ đạo bàn chân}
+\subsubsection{Lựa chọn tham số quỹ đạo}
+
+Quỹ đạo bàn chân được xác định theo mô hình của Suzuki và cộng sự đã trình bày tại chương 2, trong đó biến pha đầu vào được thay thế bằng biến pha quỹ đạo \(\psi_i\).
+
+Các tham số quỹ đạo được lựa chọn phù hợp với kích thước hình học và không gian làm việc của chân robot. Bộ tham số khởi đầu được thiết lập như sau:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lccc} 
+        \toprule
+        \textbf{Tham số (mm)} & \textbf{Trot} & \textbf{Pace} & \textbf{Walk} \\
+        \midrule
+        \(x_{\mathrm{fore}}\) & 20 & 20 & 20 \\
+        \(x_{\mathrm{hind}}\) & 20 & 20 & 20 \\
+        \(z_{\mathrm{top}}\) & 10 & 35 & 30 \\
+        \(z_{\mathrm{btm}}\) & 2,5 & \(-7,5\) & 0 \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.3cm}
+    \caption{Bộ tham số quỹ đạo mặc định tương ứng với từng dáng đi.}
+\end{table}
+
+Đối với dáng đi Walk, tham số \(z_{\mathrm{btm}}=0\) được lựa chọn nhằm tạo nhánh quỹ đạo pha chống nằm ngang. Đối với dáng đi Trot và Pace, các tham số được tham khảo từ nghiên cứu của Suzuki và cộng sự, sau đó điều chỉnh cho phù hợp với kích thước robot.
+
+\subsubsection{Tăng dần biên độ quỹ đạo}
+
+Để hạn chế hiện tượng giật khi robot bắt đầu di chuyển, biên độ quỹ đạo được tăng dần từ giá trị bằng không đến giá trị danh định.
+
+Hệ số biên độ được xác định bởi:
+\[
+r(t)=\min\left(\frac{t}{T_r},1\right)
+\]
+
+Trong đó, \(T_r\) là thời gian tăng biên độ, được thiết lập mặc định bằng 3 s.
+
+Các tham số quỹ đạo tại thời điểm \(t\) được xác định bởi:
+\[
+\begin{cases}
+x_{\mathrm{fore}}^*(t)=r(t)x_{\mathrm{fore}}\\
+x_{\mathrm{hind}}^*(t)=r(t)x_{\mathrm{hind}}\\
+z_{\mathrm{top}}^*(t)=r(t)z_{\mathrm{top}}\\
+z_{\mathrm{btm}}^*(t)=r(t)z_{\mathrm{btm}}
+\end{cases}
+\]
+
+Khi \(t=0\), quỹ đạo thu về vị trí bàn chân tại tư thế đứng. Khi \(t\geq T_r\), quỹ đạo đạt kích thước danh định.
+
+\subsubsection{Hiệu chỉnh quỹ đạo từng chân}
+
+Để hỗ trợ hiệu chỉnh chuyển động riêng biệt của từng chân, thuật toán bổ sung hệ số nâng chân \(k_{h,i}\) và độ dịch chuyển theo phương đứng \(\Delta z_i\):
+\[
+z_{\mathrm{top},i}^*
+=r(t)k_{h,i}z_{\mathrm{top}}
+\]
+
+\[
+z_{\mathrm{off},i}^*
+=z_{\mathrm{off}}+r(t)\Delta z_i
+\]
+
+Các giá trị mặc định được thiết lập là:
+
+\[
+k_{h,i}=1,\qquad \Delta z_i=0
+\]
+
+Cơ chế này cho phép hiệu chỉnh độ nâng chân và vị trí quỹ đạo mà không cần thay đổi mô hình toán học ban đầu.
+
+\subsection{Điều khiển hướng chuyển động}
+
+\subsubsection{Xác định tín hiệu điều khiển}
+
+Hướng chuyển động của robot được xác định thông qua hai hệ số điều khiển:
+\[
+\boldsymbol{f}=
+\begin{bmatrix}
+f_x\\f_y
+\end{bmatrix}
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item \(f_x\in[-1,1]\): Hệ số điều khiển chuyển động theo phương dọc.
+    \item \(f_y\in[-1,1]\): Hệ số điều khiển chuyển động theo phương ngang.
+\end{itemize}
+
+Các chế độ chuyển động được xác định như sau:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lrr} 
+        \toprule
+        \textbf{Chuyển động} & \textbf{\(f_x\)} & \textbf{\(f_y\)} \\
+        \midrule
+        Tiến & 1 & 0 \\
+        Lùi & \(-1\) & 0 \\
+        Sang trái & 0 & 1 \\
+        Sang phải & 0 & \(-1\) \\
+        Chéo trước trái & 1 & 1 \\
+        Chéo trước phải & 1 & \(-1\) \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.3cm}
+    \caption*{Các chế độ điều khiển hướng chuyển động.}
+\end{table}
+
+\subsubsection{Mở rộng quỹ đạo bàn chân trong không gian ba chiều}
+
+Mô hình quỹ đạo gốc chỉ mô tả chuyển động bàn chân trong mặt phẳng \(xz\). Để thực hiện chuyển động theo nhiều hướng, thuật toán bổ sung thành phần quỹ đạo theo phương \(y\).
+
+Tọa độ bàn chân mong muốn được xác định bởi:
+\[
+x_i=x_{\mathrm{off}}
++k_xf_x^*(\bar{x}_i-x_{\mathrm{off}})
+\]
+
+\[
+y_i=s_i d_2-f_y^* A_y r(t)\cos\psi_i
+\]
+
+\[
+z_i=\bar{z}_i
+\]
+
+Trong đó:
+
+\begin{itemize}
+    \item \(\bar{x}_i,\bar{z}_i\) là tọa độ tính từ mô hình quỹ đạo gốc đã hiệu chỉnh.
+    \item \(k_x\) là hệ số hiệu chỉnh chiều chuyển động dọc.
+    \item \(s_i\) là hệ số phân biệt chân trái và chân phải.
+    \item \(A_y\) là biên độ quỹ đạo theo phương ngang.
+    \item \(f_x^*,f_y^*\) là hệ số điều khiển sau khi làm mượt.
+\end{itemize}
+
+Hệ số phân biệt các chân được xác định bởi:
+\[
+s_i=
+\begin{cases}
+1,&i\in\{\mathrm{LF,LH}\}\\
+-1,&i\in\{\mathrm{RF,RH}\}
+\end{cases}
+\]
+
+Biên độ chuyển động ngang mặc định được thiết lập bằng 25 mm và giới hạn tối đa bằng 40 mm.
+
+Vector vị trí mong muốn của bàn chân được biểu diễn bởi:
+\[
+\boldsymbol{p}_i^d=
+\begin{bmatrix}
+x_i&y_i&z_i
+\end{bmatrix}^{\mathrm T}
+\]
+
+Như vậy, bằng cách kết hợp hai thành phần điều khiển \(f_x\) và \(f_y\), robot có thể được đặt lệnh di chuyển theo các hướng khác nhau trên mặt phẳng ngang.
+
+\subsubsection{Làm mượt tín hiệu điều khiển}
+
+Để hạn chế sự thay đổi đột ngột của quỹ đạo khi thay đổi hướng chuyển động, thuật toán sử dụng phương pháp giới hạn tốc độ biến thiên tín hiệu (Rate limiter):
+\[
+f^*[k+1]=f^*[k]+
+\operatorname{sat}
+\left(
+f[k]-f^*[k],
+-r_f\Delta t_k,
+r_f\Delta t_k
+\right)
+\]
+
+Trong đó, \(r_f=1\,\mathrm{s^{-1}}\) là tốc độ biến thiên tối đa của tín hiệu điều khiển chuẩn hóa. Phương pháp được áp dụng độc lập cho cả hai thành phần \(f_x\) và \(f_y\).
+
+\subsection{Tính toán động học nghịch}
+
+Sau khi xác định vị trí mong muốn của bàn chân, thuật toán sử dụng mô hình động học nghịch để tính toán các góc khớp tương ứng:
+\[
+\boldsymbol{q}_i^d=
+f_i^{-1}(\boldsymbol{p}_i^d)
+\]
+
+Trong quá trình tính toán, thuật toán kiểm tra các điều kiện về không gian làm việc:
+\[
+z_i<0
+\]
+
+\[
+y_i^2+z_i^2>d_2^2
+\]
+
+Đặt:
+\[
+h_i=\sqrt{y_i^2+z_i^2-d_2^2}
+\]
+
+Theo định lý cosine:
+\[
+c_3=
+\frac{x_i^2+h_i^2-a_2^2-a_3^2}
+{2a_2a_3}
+\]
+
+Để duy trì khoảng cách an toàn đối với các cấu hình kỳ dị của chuỗi động học hai khâu, thuật toán giới hạn:
+\[
+-0,98\leq c_3\leq0,98
+\]
+
+Khi các điều kiện được thỏa mãn, nghiệm động học nghịch được xác định bởi:
+\[
+q_{i,1}=
+\operatorname{atan2}(s_i y_i,-z_i)
+-\operatorname{atan2}(d_2,h_i)
+\]
+
+\[
+q_{i,3}=\arccos(c_3)
+\]
+
+\[
+\begin{aligned}
+q_{i,2}={}&\operatorname{atan2}(h_i,x_i)\\
+&-\operatorname{atan2}
+\left(a_3\sin q_{i,3},
+a_2+a_3\cos q_{i,3}\right)
+\end{aligned}
+\]
+
+Thuật toán sử dụng nhánh nghiệm \(q_{i,3}>0\), tương ứng với cấu hình gập gối được lựa chọn trong chương trình.
+
+Trong trường hợp không tồn tại nghiệm hợp lệ theo các điều kiện kiểm tra trên, chương trình giữ nguyên giá trị điều khiển trước đó của chân tương ứng và tăng bộ đếm lỗi động học nghịch.
+
+\subsection{Chuyển đổi giá trị điều khiển động cơ}
+
+Động cơ ST3215-HS sử dụng bộ mã hóa vị trí có độ phân giải 4096 mức trên một vòng quay. Hệ số chuyển đổi từ góc quay sang giá trị vị trí động cơ được xác định bởi:
+\[
+K_p=\frac{4096}{2\pi}
+\]
+
+Để bù sai khác về chiều lắp đặt và vị trí tham chiếu của động cơ, góc khớp được biểu diễn tương đối so với tư thế đứng:
+\[
+\Delta q_{i,j}
+=q_{i,j}^d-q_{i,j}^{\mathrm{stand}}
+\]
+
+Giá trị vị trí điều khiển được xác định bởi:
+\[
+P_{i,j}=
+P_{i,j}^{\mathrm{stand}}
++\left\lfloor
+k_{i,j}K_p\Delta q_{i,j}+0,5
+\right\rfloor
+\]
+
+Trong đó, \(k_{i,j}\in\{-1,1\}\) là hệ số hiệu chỉnh chiều quay của động cơ.
+
+Để tránh chuyển động vượt quá giới hạn cơ khí, giá trị vị trí điều khiển được giới hạn bởi:
+\[
+P_{i,j}^{*}=
+\min\left(
+P_{i,j}^{\max},
+\max(P_{i,j}^{\min},P_{i,j})
+\right)
+\]
+
+Các thông số hiệu chỉnh được thiết lập như sau:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lcccc} 
+        \toprule
+        \textbf{ID động cơ} & \textbf{Vị trí nhỏ nhất} & \textbf{Vị trí lớn nhất} & \textbf{Vị trí đứng} & \textbf{\(k_{i,j}\)} \\
+        \midrule
+        1, 7 & 1800 & 2300 & 2048 & \(-1\) \\
+        2, 8 & 1300 & 2800 & 1400 & \(-1\) \\
+        3, 9 & 1000 & 2000 & 1450 & \(-1\) \\
+        4, 10 & 1800 & 2300 & 2048 & \(-1\) \\
+        5, 11 & 1300 & 2800 & 2700 & 1 \\
+        6, 12 & 2100 & 3100 & 2650 & 1 \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.3cm}
+    \caption{Thông số giới hạn và hiệu chỉnh vị trí động cơ.}
+\end{table}
+
+\subsection{Xác định tốc độ và điều khiển đồng bộ động cơ}
+
+\subsubsection{Xác định tốc độ đặt}
+
+Thay vì sử dụng một giá trị tốc độ cố định cho tất cả động cơ, thuật toán xác định tốc độ đặt riêng cho từng động cơ dựa trên độ chênh lệch vị trí giữa hai lần cập nhật liên tiếp:
+\[
+v_j[k]=
+k_v\frac{|P_j^*[k]-P_j^*[k-1]|}
+{\Delta t_k}
+\]
+
+Trong đó, \(k_v=1,5\) là hệ số dự phòng tốc độ.
+
+Phương pháp này nhằm điều chỉnh tốc độ động cơ theo mức độ thay đổi của góc khớp, hạn chế hiện tượng động cơ di chuyển quá nhanh rồi dừng giữa hai lần cập nhật lệnh.
+
+\subsubsection{Lọc thông thấp tốc độ đặt}
+
+Do giá trị vị trí động cơ được lượng tử hóa thành số nguyên, tốc độ tính toán có thể dao động giữa các lần cập nhật. Để hạn chế hiện tượng này, thuật toán sử dụng bộ lọc thông thấp bậc nhất dạng rời rạc:
+\[
+\hat{v}_j[k]=
+(1-\alpha)\hat{v}_j[k-1]
++\alpha v_j[k]
+\]
+
+Với hệ số lọc \(\alpha=0,3\), phương trình trở thành:
+\[
+\hat{v}_j[k]=
+0,7\hat{v}_j[k-1]+0,3v_j[k]
+\]
+
+Tốc độ sau khi lọc được giới hạn trong miền cho phép:
+\[
+v_j^*=
+\min(v_{\max},\max(v_{\min},\hat{v}_j))
+\]
+
+Các thông số điều khiển mặc định được trình bày trong bảng sau:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lr} 
+        \toprule
+        \textbf{Thông số} & \textbf{Giá trị} \\
+        \midrule
+        Chu kỳ cập nhật & 20 ms \\
+        Tần số cập nhật danh định & 50 Hz \\
+        Hệ số dự phòng tốc độ & 1,5 \\
+        Hệ số lọc thông thấp & 0,3 \\
+        Tốc độ đặt nhỏ nhất & 80 bước/s \\
+        Tốc độ đặt lớn nhất & 1500 bước/s \\
+        Tham số gia tốc servo & 0 \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.3cm}
+    \caption{Các thông số điều khiển động cơ.}
+\end{table}
+
+\subsubsection{Điều khiển đồng bộ động cơ}
+
+Sau khi tính toán vị trí và tốc độ đặt của 12 động cơ, các giá trị điều khiển được đóng gói và truyền thông qua lệnh SYNC WRITE.
+
+Phương pháp này cho phép cập nhật vị trí, tốc độ và tham số gia tốc của toàn bộ động cơ trong cùng một gói tin, qua đó giảm độ trễ truyền thông giữa các khớp và hỗ trợ sự phối hợp chuyển động giữa các chân.
+
+\section{Xây dựng hệ thống phần mềm}
+
+\subsection{Môi trường phát triển phần mềm}
+
+Phần mềm điều khiển robot được phát triển bằng ngôn ngữ C/C++ trên môi trường Visual Studio Code, kết hợp với nền tảng PlatformIO. PlatformIO cung cấp các công cụ quản lý thư viện, biên dịch, nạp chương trình và giám sát dữ liệu truyền thông nối tiếp trên vi điều khiển Teensy 4.1. MATLAB được sử dụng để mô phỏng động học, khảo sát quỹ đạo bàn chân và kiểm chứng thuật toán điều khiển trước khi triển khai trên robot thực tế.
+
+\subsection{Chương trình giao tiếp động cơ}
+
+Chương trình giao tiếp với động cơ ST3215-HS được triển khai dựa trên thư viện điều khiển Bus Servo do Waveshare cung cấp. Thư viện được tổ chức thành ba lớp chức năng chính:
+
+\begin{itemize}
+    \item \textbf{SCS:} Xử lý giao thức truyền thông, đóng gói lệnh, tính toán mã kiểm tra và xử lý dữ liệu phản hồi.
+    \item \textbf{SCSerial:} Thực hiện truyền và nhận dữ liệu thông qua giao tiếp UART.
+    \item \textbf{SMS\_STS:} Cung cấp các hàm điều khiển vị trí, vận tốc, gia tốc và đọc thông số phản hồi từ động cơ.
+\end{itemize}
+
+Cấu trúc phân lớp giúp tách biệt quá trình xử lý giao thức, giao tiếp phần cứng và điều khiển động cơ, tạo điều kiện thuận lợi cho việc tích hợp thư viện vào chương trình điều khiển tổng thể của robot.
+
+\subsection{Lưu đồ chương trình điều khiển}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{luudodieukhien1.pdf}
+    \caption{Lưu đồ chương trình điều khiển}
+\end{figure}
+
+Chương trình điều khiển nhúng trên vi điều khiển Teensy 4.1 được tổ chức thành hai giai đoạn chính: giai đoạn khởi tạo ban đầu và vòng lặp điều khiển thời gian thực hoạt động ở tần số danh định 50 Hz (chu kỳ cập nhật $\Delta t = 20\text{ ms}$):
+
+\begin{itemize}
+    \item \textbf{Giai đoạn khởi tạo:}
+    \begin{itemize}
+        \item \textbf{Khởi tạo hệ thống:} Thiết lập cấu hình phần cứng cho vi điều khiển Teensy 4.1, khởi động cổng giao tiếp USB Serial để nhận lệnh và giám sát từ máy tính, đồng thời thiết lập giao tiếp UART tốc độ 1 Mbps kết nối với mạch Bus Servo Adapter.
+        \item \textbf{Khởi tạo thông số robot:} Nạp các thông số hình học của cơ cấu ($a_2, a_3, d_2$), bộ tham số quỹ đạo mặc định theo từng dáng đi (Walk, Trot, Pace), giới hạn hành trình cơ khí của 12 động cơ và đưa robot về tư thế đứng ban đầu ổn định trước khi vận hành.
+    \end{itemize}
+
+    \item \textbf{Vòng lặp điều khiển thời gian thực:}
+    \begin{itemize}
+        \item \textbf{Tiếp nhận lệnh chuyển động:} Đọc và cập nhật tín hiệu điều khiển từ người dùng (lựa chọn dáng đi, chế độ di chuyển tiến, lùi, sang ngang, chuyển hướng hoặc dừng), sau đó áp dụng bộ giới hạn tốc độ biến thiên (Rate limiter) để làm mượt tín hiệu đầu vào.
+        \item \textbf{Cập nhật biến pha:} Tính toán khoảng thời gian trôi qua $\Delta t_k$, cập nhật biến pha chung $\varphi$, tính độ trễ pha $\delta_i$ cho từng chân và thực hiện ánh xạ co giãn pha $\psi_i$ tương ứng với tỷ lệ pha vung - pha chống của dáng đi đang chọn.
+        \item \textbf{Tính toán quỹ đạo bàn chân:} Áp dụng hệ số tăng dần biên độ khởi động $r(t)$ và tính tọa độ mong muốn $\boldsymbol{p}_i^d = [x_i, y_i, z_i]^{\mathrm{T}}$ của bốn bàn chân trong không gian ba chiều.
+        \item \textbf{Giải động học nghịch:} Tính toán bộ góc khớp mong muốn $q_{i,1}, q_{i,2}, q_{i,3}$ cho từng chân từ tọa độ bàn chân; nếu điểm đích nằm ngoài miền làm việc hợp lệ, chương trình giữ nguyên giá trị góc khớp ở chu kỳ trước để bảo đảm an toàn.
+        \item \textbf{Chuyển đổi giá trị góc khớp:} Quy đổi góc khớp sang giá trị xung vị trí của bộ mã hóa 12-bit (0--4095) kết hợp hiệu chỉnh chiều quay $k_{i,j}$ và tính toán tốc độ đặt $\hat{v}_j$ qua bộ lọc thông thấp bậc nhất.
+        \item \textbf{Kiểm tra giới hạn:} Giới hạn giá trị vị trí và tốc độ đặt trong ngưỡng an toàn cơ khí $[P_{i,j}^{\min}, P_{i,j}^{\max}]$ nhằm ngăn ngừa va chạm giữa các chi tiết in 3D và quá tải động cơ.
+        \item \textbf{Gửi lệnh đến động cơ:} Đóng gói toàn bộ dữ liệu vị trí, tốc độ của 12 khớp vào một khung truyền duy nhất theo chuẩn lệnh quảng bá đồng bộ SYNC WRITE (\texttt{0x83}) và truyền xuống bus servo, sau đó quay lại đầu vòng lặp cho chu kỳ kế tiếp.
+    \end{itemize}
+\end{itemize}

@@ -1,0 +1,128 @@
+\chapter{Kết quả mô phỏng, thực nghiệm và thảo luận}
+
+Chương này trình bày quá trình kiểm chứng tính đúng đắn của mô hình toán học và đánh giá khả năng vận động thực tế của hệ thống robot bốn chân đã chế tạo. Các kết quả mô phỏng động học trên phần mềm MATLAB và thực nghiệm vận hành trên robot thực tế với các chế độ di chuyển cơ bản được tổng hợp, phân tích nhằm đánh giá mức độ đáp ứng của thuật toán điều khiển cũng như làm rõ các sai số và nguyên nhân ảnh hưởng.
+
+\section{Phương pháp và tiêu chí đánh giá}
+
+Quá trình kiểm chứng hệ thống điều khiển được thực hiện thông qua mô phỏng trên phần mềm MATLAB và thực nghiệm trên robot thực tế. Mô phỏng nhằm kiểm chứng tính đúng đắn của mô hình động học, quỹ đạo bàn chân và quy luật phối hợp chuyển động giữa các chân. Thực nghiệm nhằm đánh giá khả năng vận động của robot và tính khả thi của phương pháp điều khiển được triển khai.
+
+\section{Mô phỏng và kiểm chứng thuật toán điều khiển}
+
+\subsection{Thiết lập mô hình mô phỏng}
+
+Mô hình robot bốn chân được xây dựng trên phần mềm MATLAB dưới dạng mô hình động học trong không gian ba chiều. Thân robot được biểu diễn bằng khung hình chữ nhật, trong khi mỗi chân được biểu diễn dưới dạng chuỗi động học gồm ba khớp quay.
+
+Chương trình mô phỏng kết hợp mô hình quỹ đạo bàn chân, động học nghịch và động học thuận để xác định vị trí các khớp, từ đó trực quan hóa chuyển động tổng thể của robot.
+
+Giao diện mô phỏng cho phép quan sát chuyển động của robot, lựa chọn chế độ vận động, theo dõi biến pha và trạng thái pha chống hoặc pha vung của từng chân. Ngoài ra, hướng thân robot được biểu diễn thông qua góc quay quanh trục đứng (Yaw).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{tien.jpg}
+    \caption{Mô phỏng đi tiến}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{lui.jpg}
+    \caption{Mô phỏng đi lùi}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{xoay trai.jpg}
+    \caption{Mô phỏng xoay trái}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{xoay phai.jpg}
+    \caption{Mô phỏng xoay phải}
+\end{figure}
+
+\subsection{Kiểm chứng mô hình động học}
+
+Để kiểm chứng tính nhất quán của mô hình động học, vị trí bàn chân mong muốn được sử dụng làm đầu vào của bài toán động học nghịch. Các góc khớp thu được tiếp tục được đưa vào phương trình động học thuận để xác định lại vị trí bàn chân.
+
+Sai số vị trí bàn chân được xác định bởi:
+\[
+e_i[k]=
+\left\|
+\boldsymbol{p}_i^d[k]
+-\boldsymbol{p}_i^{FK}[k]
+\right\|_2
+\]
+
+Hai đại lượng được sử dụng để đánh giá sai số là sai số lớn nhất và sai số căn quân phương:
+\[
+e_{\max}=\max_k e_i[k]
+\]
+
+\[
+e_{\mathrm{RMSE}}=
+\sqrt{\frac{1}{N}\sum_{k=1}^{N}e_i^2[k]}
+\]
+
+Kiểm tra lại các phương trình động học thuận và nghịch trong mã MATLAB bằng phép tính số độc lập, lấy 1000 mẫu pha trên mỗi chân trong một chu kỳ ở chế độ xác lập:
+
+\begin{table}[htbp]
+    \centering
+    
+    % Căn lề: Cột 1 trái (l), Cột 2 và 3 căn giữa (c)
+    \begin{tabular}{@{}l c c@{}} 
+        \toprule
+        \textbf{Chế độ chuyển động} & \textbf{Sai số lớn nhất (mm)} & \textbf{RMSE (mm)} \\
+        \midrule
+        
+        Đứng yên & 0 & 0 \\
+        Tiến & \(4{,}26 \times 10^{-14}\) & \(1{,}29 \times 10^{-14}\) \\
+        Lùi & \(4{,}15 \times 10^{-14}\) & \(1{,}31 \times 10^{-14}\) \\
+        Sang trái & \(6{,}51 \times 10^{-14}\) & \(2{,}01 \times 10^{-14}\) \\
+        Sang phải & \(6{,}51 \times 10^{-14}\) & \(1{,}99 \times 10^{-14}\) \\
+        Xoay trái & \(6{,}53 \times 10^{-14}\) & \(2{,}23 \times 10^{-14}\) \\
+        Xoay phải & \(6{,}53 \times 10^{-14}\) & \(2{,}23 \times 10^{-14}\) \\
+        
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Sai số thu được rất nhỏ, ở mức sai số tính toán số thực, cho thấy hai mô hình động học thuận và động học nghịch nhất quán với nhau.
+
+\section{Thực nghiệm trên robot}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{di_thang.pdf}
+    \caption{Ảnh robot đi thẳng}
+\end{figure}
+
+\section{Phân tích và thảo luận kết quả}
+
+\subsection{Đánh giá hiệu quả của mô hình và thuật toán điều khiển}
+
+Kết quả mô phỏng trên MATLAB và thực nghiệm trên phần cứng cho thấy phương pháp điều khiển dựa trên mô hình động học kết hợp quỹ đạo bàn chân điều biến theo biến pha đáp ứng được mục tiêu tạo chuyển động cơ bản cho robot bốn chân cấu hình \textit{all-elbow}. Độ nhất quán giữa phương trình động học thuận và động học nghịch với sai số RMSE ở mức $10^{-14}\text{ mm}$ bảo đảm quỹ đạo bàn chân trong không gian ba chiều được ánh xạ chính xác sang góc quay của 12 khớp.
+
+Trên hệ thống thực tế, việc tích hợp các khâu xử lý tín hiệu đã cải thiện rõ rệt chất lượng chuyển động so với việc phát lệnh rời rạc trực tiếp:
+\begin{itemize}
+    \item Cơ chế tăng dần biên độ quỹ đạo trong khoảng thời gian khởi động $T_r = 3\text{ s}$ và bộ giới hạn tốc độ biến thiên tín hiệu điều khiển (Rate limiter) giúp triệt tiêu hiện tượng giật cơ khí khi robot chuyển từ trạng thái đứng sang di chuyển hoặc thay đổi hướng đột ngột.
+    \item Bộ lọc thông thấp bậc nhất ($\alpha = 0,3$) kết hợp phương pháp tính tốc độ đặt theo độ chênh lệch vị trí giữa hai chu kỳ giúp động cơ ST3215-HS chuyển động liên tục, hạn chế hiện tượng rung khấc do lượng tử hóa bước mã hóa 12-bit.
+    \item Giao thức truyền đồng bộ \texttt{SYNC WRITE} ở tần số $50\text{ Hz}$ giữ cho sự phối hợp pha giữa bốn chân bám sát quy luật thiết kế mà không gặp hiện tượng trễ nhịp truyền thông.
+\end{itemize}
+
+\subsection{So sánh giữa mô phỏng và thực nghiệm}
+
+Mặc dù quy luật phối hợp pha giữa các chân trên robot thật khớp với mô phỏng MATLAB, kết quả vận hành thực tế vẫn tồn tại sự sai khác nhất định so với điều kiện lý tưởng:
+\begin{itemize}
+    \item \textbf{Sai lệch vận tốc và quỹ đạo di chuyển:} Trong mô phỏng động học, bàn chân ở pha chống được giả thiết bám chặt mặt đất không trượt nên vận tốc thân robot đạt đúng giá trị lý thuyết $v = \lambda / T$. Trên thực tế, vận tốc trung bình thấp hơn khoảng 10\%--17\% và quỹ đạo bị lệch nhẹ sang hai bên sau nhiều chu kỳ bước do tổn hao quãng đường vì trượt tiếp xúc.
+    \item \textbf{Mức độ ổn định giữa các dáng đi:} Dáng đi \textit{Walk} ($\beta = 0,75$) duy trì trạng thái cân bằng tĩnh tốt nhất nhờ luôn có ít nhất ba chân chống đất. Ngược lại, ở dáng đi \textit{Trot} và \textit{Pace} ($\beta = 0,50$), việc chỉ có hai chân chống đất đồng thời làm xuất hiện dao động nghiêng dọc (Pitch) và lắc ngang (Roll) của thân robot khi trọng tâm dịch chuyển ngoài vùng chân đế.
+    \item \textbf{Phạm vi chế độ vận động:} Chương trình mô phỏng đã kiểm chứng đầy đủ các chuyển động tịnh tiến và xoay thân tại chỗ (CCW/CW), trong khi chương trình nhúng trên robot thực tế mới tập trung hoàn thiện các chế độ đi thẳng, đi lùi và di chuyển ngang.
+\end{itemize}
+
+\subsection{Nguyên nhân các hạn chế kỹ thuật}
+
+Từ các hiện tượng ghi nhận trong thực nghiệm, nguyên nhân của các sai số và hạn chế được xác định gồm ba nhóm chính:
+\begin{enumerate}
+    \item \textbf{Đặc điểm điều khiển vòng hở:} Thuật toán hiện tại chỉ sử dụng mô hình động học vòng hở, chưa có phản hồi từ cảm biến quán tính (IMU) để hiệu chỉnh góc nghiêng thân và chưa có cảm biến tiếp xúc bàn chân để nhận biết thời điểm chạm đất thực tế khi mặt sàn không bằng phẳng tuyệt đối.
+    \item \textbf{Ma sát tiếp xúc và độ rơ cơ khí:} Bàn chân chế tạo từ nhựa PETG in 3D có hệ số ma sát thấp trên bề mặt sàn nhẵn, gây trượt khi chân đẩy về phía sau ở pha chống. Bên cạnh đó, độ rơ bánh răng trong hộp giảm tốc của động cơ servo và dung sai lắp ghép các chi tiết in 3D làm sai lệch vị trí thực tế của đầu bàn chân so với nghiệm động học thuận.
+    \item \textbf{Ảnh hưởng của yếu tố động lực học:} Mô hình điều khiển chưa xét đến lực quán tính và phân bố lại khối lượng khi các chân chuyển từ pha chống sang pha vung, dẫn đến hiện tượng chúi thân nhẹ ở các dáng đi có hệ số pha chống thấp.
+\end{enumerate}
